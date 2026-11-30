@@ -388,6 +388,28 @@ i[data-i]{width:20px;height:20px;display:inline-block;flex:0 0 auto;background:c
 .td-local{color:var(--slate);font-size:13px;max-width:280px}
 .td-local b{display:block;font-family:'Inter';font-weight:600;color:var(--ink);font-size:13.5px}
 .td-date{color:var(--muted);font-size:13px;white-space:nowrap}
+.td-feito{display:block;color:var(--ok);font-weight:600;font-size:11.5px;margin-top:2px}
+.td-setor{color:var(--slate);font-size:13px;max-width:200px}
+.td-setor b{display:block;font-family:'Inter';font-weight:600;color:var(--ink);font-size:13.5px}
+.td-setor span{font-variant-numeric:tabular-nums}
+
+/* As três datas do caminho da demanda, lado a lado no formulário */
+.field.field--datas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.field--datas>label{display:flex;flex-direction:column;gap:6px;min-width:0;
+  font-family:'Sora';font-size:13px;font-weight:600;color:var(--ink)}
+.field--datas input{font-family:'Inter';font-weight:400;font-size:14.5px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:11px;background:#fbfdfb;color:var(--ink);min-width:0;width:100%}
+.field--datas input:focus{outline:none;border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(0,155,58,.12)}
+.campo-duplo{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+@media (max-width:700px){ .field.field--datas{grid-template-columns:1fr} }
+
+/* O detalhe ganhou campos de texto; a classe .select já vestia os
+   <select>, agora veste também os <input> e o <textarea> de lá. */
+input.select,textarea.select{background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:12px 14px;font-family:'Inter';font-weight:400;font-size:14.5px;color:var(--ink);width:100%}
+input.select:focus,textarea.select:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(0,155,58,.12)}
+textarea.select{resize:vertical;min-height:72px;line-height:1.5}
+.det__field--full{margin-top:14px}
 .row-act{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:9px;display:grid;
   place-items:center;color:var(--muted);cursor:pointer;transition:.18s}
 .row-act:hover{border-color:var(--red);color:var(--red)}
@@ -1873,7 +1895,8 @@ body.is-locked{overflow:hidden}
             <option value="media">Média</option>
             <option value="baixa">Baixa</option>
           </select>
-          <select class="select" id="fDemandaTema"><option value="">Todos os temas</option></select>
+          <select class="select" id="fDemandaTema"><option value="">Todos os tipos</option></select>
+          <select class="select" id="fDemandaSetor"><option value="">Todos os setores</option></select>
           <button class="btn-text" id="fDemandaLimpar" hidden>Limpar filtros</button>
         </div>
         <span class="mat-count" id="demCount"></span>
@@ -1882,7 +1905,7 @@ body.is-locked{overflow:hidden}
       <div class="panel panel--flush">
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>Demanda</th><th>Local</th><th>Prioridade</th><th>Status</th><th>Registrada</th><th></th></tr></thead>
+            <thead><tr><th>Demanda</th><th>Local</th><th>Setor · processo</th><th>Prioridade</th><th>Status</th><th>Datas</th><th></th></tr></thead>
             <tbody id="tbDemandas"></tbody>
           </table>
         </div>
@@ -2432,14 +2455,31 @@ body.is-locked{overflow:hidden}
   <div class="modal__box">
     <header class="modal__head"><h3>Nova demanda</h3><button class="modal__x" data-close><i data-i="close"></i></button></header>
     <form class="form" id="formDemanda">
-      <label class="field field--full">Título da demanda<input name="titulo" required placeholder="Ex.: Solicitação de tapa-buraco"></label>
+      <label class="field field--full">Resumo da demanda
+        <textarea name="titulo" required rows="2" placeholder="Ex.: Instalação de quebra-molas na rua Ana de Oliveira, depois do cruzamento com a Av. Fátima Porto"></textarea></label>
+      <label class="field">Tipo de demanda<input name="categoria" list="temasList" placeholder="Ex.: Quebra-molas" autocomplete="off"><datalist id="temasList"></datalist></label>
+      <label class="field">Setor responsável<input name="canal" list="canaisList" placeholder="Ex.: Secretaria de Trânsito" autocomplete="off"><datalist id="canaisList"></datalist></label>
       <label class="field">Solicitante<input name="solicitante" placeholder="Nome de quem pediu"></label>
       <label class="field">Telefone<input name="telefone" placeholder="(34) 00000-0000"></label>
       <label class="field">Bairro<input name="bairro" list="bairrosList" placeholder="Digite ou escolha o bairro" autocomplete="off"><datalist id="bairrosList"></datalist></label>
-      <label class="field">Tema<input name="categoria" list="temasList" placeholder="Ex.: Iluminação" autocomplete="off"><datalist id="temasList"></datalist></label>
+      <label class="field">Número do processo<input name="protocolo" placeholder="Ex.: 12553"></label>
       <label class="field field--full">Endereço<input name="endereco" placeholder="Rua, número (opcional — ajuda a achar no mapa)"></label>
-      <label class="field">Encaminhada a<input name="canal" list="canaisList" placeholder="Ex.: Sec obras, Conecta Patos" autocomplete="off"><datalist id="canaisList"></datalist></label>
-      <label class="field">Protocolo<input name="protocolo" placeholder="Número do processo"></label>
+
+      <!-- As três datas do caminho da demanda: quando chegou, quando foi
+           encaminhada ao setor e quando foi efetivamente atendida. Ficam
+           em branco quando ainda não aconteceram. -->
+      <div class="field field--full field--datas">
+        <label><span>Data e hora do pedido</span>
+          <span class="campo-duplo">
+            <input type="date" name="dataPedido"><input type="time" name="horaPedido">
+          </span>
+          <small class="field__dica">Já vem preenchido com agora. Troque para lançar um pedido antigo.</small>
+        </label>
+        <label><span>Encaminhado em</span><input type="date" name="enviadaEm"></label>
+        <label><span>Realizado em</span><input type="date" name="respondidaEm">
+          <small class="field__dica">Deixe vazio enquanto não foi atendida.</small></label>
+      </div>
+
       <label class="field">Prioridade<select name="prioridade"><option value="urgente">Urgente</option><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></label>
       <label class="field">Status<select name="status"><option value="pendente" selected>Pendente</option><option value="andamento">Em andamento</option><option value="concluida">Concluída</option></select></label>
       <div class="form__actions"><button type="button" class="btn btn--ghost" data-close>Cancelar</button><button type="submit" class="btn btn--primary">Salvar demanda</button></div>
@@ -2584,14 +2624,24 @@ body.is-locked{overflow:hidden}
       <div class="det__row" id="detEncRow"><i data-i="external"></i><span id="detEnc"></span></div>
       <div class="det__row" id="detProtRow"><i data-i="file"></i><span id="detProt"></span></div>
       <div class="det__row" id="detRetRow"><i data-i="bell"></i><span id="detRet"></span></div>
-      <div class="det__resposta" id="detRespostaBox" hidden>
-        <h5>Resposta recebida</h5><p id="detResposta"></p></div>
-
       <div class="det__edit">
         <div class="det__field"><label>Status</label>
           <select class="select" id="detStatus"><option value="pendente">Pendente</option><option value="andamento">Em andamento</option><option value="concluida">Concluída</option></select></div>
         <div class="det__field"><label>Prioridade</label>
           <select class="select" id="detPrio"><option value="urgente">Urgente</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></div>
+        <div class="det__field"><label>Setor responsável</label>
+          <input class="select" id="detSetor" list="canaisList" autocomplete="off" placeholder="Ex.: Secretaria de Obras"></div>
+        <div class="det__field"><label>Número do processo</label>
+          <input class="select" id="detProcesso" placeholder="Ex.: 12553"></div>
+        <div class="det__field"><label>Encaminhado em</label>
+          <input class="select" type="date" id="detEnviada"></div>
+        <div class="det__field"><label>Realizado em</label>
+          <input class="select" type="date" id="detRealizada"></div>
+      </div>
+
+      <div class="det__field det__field--full">
+        <label>O que o setor respondeu</label>
+        <textarea class="select" id="detRespostaTxt" rows="3" placeholder="Ex.: Equipe técnica fará a vistoria na próxima semana"></textarea>
       </div>
 
       <div class="det__actions">
@@ -4717,12 +4767,45 @@ function labelDia(iso){
   return {dia:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}), rot};
 }
 
+/* ===== DEMANDAS: listas prontas =======================================
+   O gabinete pode escrever o que quiser nestes dois campos — a lista é
+   só uma sugestão, para a equipe não escrever o mesmo tipo de três
+   jeitos diferentes ("alteração de sentido", "alteração sentido",
+   "sentido de via") e depois não conseguir filtrar.
+   ===================================================================== */
+const TIPOS_DEMANDA = [
+  'Alteração de sentido','Alteração de via','Quebra-molas','Travessia elevada',
+  'Faixa de pedestre','Sinalização e placas','Semáforo','Estacionamento',
+  'Tapa-buraco','Pavimentação','Meio-fio e calçada','Drenagem e enchente',
+  'Iluminação pública','Limpeza urbana','Coleta de lixo','Poda de árvore',
+  'Capina e roçada','Água e esgoto','Saúde','Educação','Assistência social',
+  'Transporte público','Praça e área de lazer','Animais','Segurança','Outros'
+];
+const SETORES_PADRAO = [
+  'Secretaria de Obras','Secretaria de Trânsito','Secretaria de Saúde',
+  'Secretaria de Educação','Secretaria de Meio Ambiente',
+  'Secretaria de Assistência Social','Secretaria de Esportes e Lazer',
+  'Secretaria de Agricultura','Secretaria de Cultura',
+  'Secretaria de Administração','Secretaria de Planejamento',
+  'Procuradoria','Gabinete do Prefeito','Autarquia de Água e Esgoto',
+  'Companhia de Energia','Defesa Civil','Polícia Militar','Câmara Municipal','Outros'
+];
+
+/* Datas: na tela o navegador usa aaaa-mm-dd; nós guardamos dd/mm/aaaa,
+   que é como o brasileiro lê e como já está gravado no banco. */
+const brDeIso = iso => { const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||''); return m?`${m[3]}/${m[2]}/${m[1]}`:''; };
+const isoDeBr = br  => { const m=/^(\d{2})\/(\d{2})\/(\d{4})/.exec(br||'');  return m?`${m[3]}-${m[2]}-${m[1]}`:''; };
+const horaDeBr = br => { const m=/(\d{2}):(\d{2})/.exec(br||'');             return m?`${m[1]}:${m[2]}`:''; };
+const hojeIsoBR = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const horaAgora = () => { const d=new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+
 /* ===== RENDER: DEMANDAS ===== */
 function renderDemandas(){
   const q=(document.getElementById('fDemandaBusca').value||'').toLowerCase();
   const fs=document.getElementById('fDemandaStatus').value;
   const fp=document.getElementById('fDemandaPrio').value;
   const ft=document.getElementById('fDemandaTema').value;
+  const fse=document.getElementById('fDemandaSetor').value;
   preencherTemas();
 
   // resumo do topo (sempre sobre o total, não sobre o filtro)
@@ -4742,8 +4825,9 @@ function renderDemandas(){
 
   const list=demandas.filter(d=>
     (!q || (d.titulo+' '+d.bairro+' '+d.solicitante+' '+(d.categoria||'')+' '+(d.protocolo||'')+' '+(d.canal||'')).toLowerCase().includes(q)) &&
-    (!fs || d.status===fs) && (!fp || d.prioridade===fp) && (!ft || d.categoria===ft));
-  const filtrando=!!(q||fs||fp||ft);
+    (!fs || d.status===fs) && (!fp || d.prioridade===fp) && (!ft || d.categoria===ft)
+    && (!fse || (d.canal||'')===fse));
+  const filtrando=!!(q||fs||fp||ft||fse);
   document.getElementById('fDemandaLimpar').hidden=!filtrando;
   document.getElementById('demCount').textContent=filtrando
     ? `${list.length} de ${demandas.length} demandas` : `${demandas.length} demandas`;
@@ -4753,9 +4837,10 @@ function renderDemandas(){
     const quem=[d.solicitante, d.categoria].filter(Boolean).join(' · ');
     return `<tr class="row-click" data-detalhe="${escapaHtml(d.id)}"><td class="td-title"><b>${escapaHtml(d.titulo)}</b><span>${escapaHtml(quem)||'—'}</span></td>
       <td class="td-local">${d.endereco?`<b>${escapaHtml(d.endereco)}</b>`:''}${escapaHtml(d.bairro)||'Sem bairro'}${d.bairro&&cidadeDe(d)?', '+escapaHtml(cidadeDe(d)):''}</td>
+      <td class="td-setor">${d.canal?`<b>${escapaHtml(d.canal)}</b>`:'<b>—</b>'}${d.protocolo?`<span>nº ${escapaHtml(d.protocolo)}</span>`:''}</td>
       <td><span class="tag tag--${p.c}">${p.t}</span></td>
       <td><span class="tag tag--${s.c}">${s.t}</span></td>
-      <td class="td-date">${escapaHtml(d.data)}</td>
+      <td class="td-date">${escapaHtml(d.data)||'—'}${d.respondida?`<span class="td-feito">feito em ${escapaHtml(d.respondida)}</span>`:''}</td>
       <td><button class="row-act" data-del-id="${escapaHtml(d.id)}" title="Excluir"><i data-i="trash"></i></button></td></tr>`;
   }).join('');
   document.getElementById('emptyDemandas').hidden = list.length>0;
@@ -4766,19 +4851,33 @@ function listaUnica(campo){
   return [...new Set(demandas.map(d=>(d[campo]||'').trim()).filter(Boolean))]
     .sort((a,b)=>a.localeCompare(b,'pt-BR'));
 }
-let temasConhecidos='';
+/* começa como null, e não '', senão num gabinete novo (sem nenhuma
+   demanda) a assinatura já nasceria igual e as listas de sugestão
+   nunca seriam preenchidas. */
+let temasConhecidos=null;
 function preencherTemas(){
   const temas=listaUnica('categoria');
   const assin=temas.join('|');
   if(assin===temasConhecidos) return;
   temasConhecidos=assin;
   const sel=document.getElementById('fDemandaTema'), atual=sel.value;
-  sel.innerHTML='<option value="">Todos os temas</option>'+temas.map(t=>`<option>${escapaHtml(t)}</option>`).join('');
+  sel.innerHTML='<option value="">Todos os tipos</option>'+temas.map(t=>`<option>${escapaHtml(t)}</option>`).join('');
   if(temas.includes(atual)) sel.value=atual;
+
+  const setores=listaUnica('canal');
+  const ss=document.getElementById('fDemandaSetor');
+  if(ss){ const antes=ss.value;
+    ss.innerHTML='<option value="">Todos os setores</option>'+setores.map(t=>`<option>${escapaHtml(t)}</option>`).join('');
+    if(setores.includes(antes)) ss.value=antes;
+  }
+  /* Nas caixas de digitar entram as sugestões prontas MAIS o que o
+     gabinete já escreveu, sem repetir. O filtro acima continua só com o
+     que existe de verdade, senão listaria dezenas de opções vazias. */
+  const juntar=(padrao,usados)=>[...new Set([...usados,...padrao])];
   const dl=document.getElementById('temasList');
-  if(dl) dl.innerHTML=temas.map(t=>`<option value="${escapaHtml(t)}">`).join('');
+  if(dl) dl.innerHTML=juntar(TIPOS_DEMANDA,temas).map(t=>`<option value="${escapaHtml(t)}">`).join('');
   const dc=document.getElementById('canaisList');
-  if(dc) dc.innerHTML=listaUnica('canal').map(t=>`<option value="${escapaHtml(t)}">`).join('');
+  if(dc) dc.innerHTML=juntar(SETORES_PADRAO,setores).map(t=>`<option value="${escapaHtml(t)}">`).join('');
 }
 
 /* ===== RENDER: APOIADORES ===== */
@@ -5690,7 +5789,9 @@ function renderMapaApoiadores(){
   });
   setTimeout(()=>mapaMap.invalidateSize(),120);
 }
-function anoDa(d){ const m=/(\d{4})$/.exec(d.data||''); return m?m[1]:''; }
+/* A data virou "dd/mm/aaaa hh:mm", então o ano não está mais no fim
+   do texto: pegamos o ano da própria data, não o último número. */
+function anoDa(d){ const m=/^\d{2}\/\d{2}\/(\d{4})/.exec(d.data||''); return m?m[1]:''; }
 let anosMapa='';
 function preencherAnosMapa(){
   const anos=[...new Set(demandas.map(anoDa).filter(Boolean))].sort((a,b)=>b-a);
@@ -6060,7 +6161,7 @@ function toast(msg){
   paintIcons(t); t.classList.add('show');
   clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3200);
 }
-const ACTIONS={'nova-demanda':()=>openModal('modal-demanda'),'novo-apoiador':()=>openModal('modal-apoiador'),
+const ACTIONS={'nova-demanda':()=>abrirNovaDemanda(),'novo-apoiador':()=>openModal('modal-apoiador'),
   'novo-evento':()=>openModal('modal-evento'),'novo-assessor':()=>openModal('modal-assessor'),
   'novo-projeto':abrirNovoProjeto,
   'export':exportarDados, 'reset':restaurarDados};
@@ -6156,14 +6257,16 @@ function openDetalhe(id){
     + (d.indicacao ? ` · Indicação nº ${d.indicacao}` : '');
   mostraLinha('detEncRow','detEnc', d.canal && `Encaminhada a ${d.canal}`
     + (d.enviada ? ` em ${d.enviada}` : ''));
-  mostraLinha('detProtRow','detProt', d.protocolo ? `Protocolo ${d.protocolo}`
+  mostraLinha('detProtRow','detProt', d.protocolo ? `Processo nº ${d.protocolo}`
     : (d.meio ? `Enviada por ${d.meio.toLowerCase()}` : ''));
-  mostraLinha('detRetRow','detRet', d.respondida && `Retorno em ${d.respondida}`);
-  const cx=document.getElementById('detRespostaBox');
-  cx.hidden=!d.resposta;
-  document.getElementById('detResposta').textContent=d.resposta||'';
+  mostraLinha('detRetRow','detRet', d.respondida && `Realizado em ${d.respondida}`);
   document.getElementById('detStatus').value=d.status;
   document.getElementById('detPrio').value=d.prioridade;
+  document.getElementById('detSetor').value=d.canal||'';
+  document.getElementById('detProcesso').value=d.protocolo||'';
+  document.getElementById('detEnviada').value=isoDeBr(d.enviada);
+  document.getElementById('detRealizada').value=isoDeBr(d.respondida);
+  document.getElementById('detRespostaTxt').value=d.resposta||'';
   paintIcons(document.getElementById('modal-detalhe'));
   openModal('modal-detalhe');
 }
@@ -6176,11 +6279,21 @@ function salvarDetalhe(){
   const d=demandas.find(x=>x.id===detId); if(!d) return;
   d.status=document.getElementById('detStatus').value;
   d.prioridade=document.getElementById('detPrio').value;
+  d.canal=document.getElementById('detSetor').value.trim();
+  d.protocolo=document.getElementById('detProcesso').value.trim();
+  d.enviada=brDeIso(document.getElementById('detEnviada').value);
+  d.respondida=brDeIso(document.getElementById('detRealizada').value);
+  d.resposta=document.getElementById('detRespostaTxt').value.trim();
+  /* Marcou como concluída sem dizer quando? Vale hoje — senão a data de
+     realização nunca é preenchida, que era o problema de antes. */
+  if(d.status==='concluida' && !d.respondida) d.respondida=agora();
   salvar('demandas',d); rerenderDemandas(); closeModal(); toast('Demanda atualizada!');
 }
 function darBaixa(){
   const d=demandas.find(x=>x.id===detId); if(!d) return;
-  d.status='concluida'; salvar('demandas',d); rerenderDemandas(); closeModal(); toast('Demanda concluída ✅');
+  d.status='concluida';
+  if(!d.respondida) d.respondida=agora();      // registra o dia em que foi atendida
+  salvar('demandas',d); rerenderDemandas(); closeModal(); toast('Demanda concluída ✅');
 }
 function excluirDemanda(id){
   const i=demandas.findIndex(x=>x.id===id); if(i<0) return;
@@ -6306,11 +6419,18 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
 document.getElementById('formDemanda').addEventListener('submit',async e=>{
   e.preventDefault(); const f=new FormData(e.target);
   const lim=k=>(f.get(k)||'').trim();
+  /* A data do pedido é "dd/mm/aaaa hh:mm". Se o campo vier vazio (o
+     navegador recusou a digitação, por exemplo), cai no agora. */
+  const dataPedido=[brDeIso(lim('dataPedido'))||agora(), lim('horaPedido')].filter(Boolean).join(' ');
+  const encaminhado=brDeIso(lim('enviadaEm'));
+  const realizado=brDeIso(lim('respondidaEm'));
   const dem={id:novoId(),titulo:lim('titulo'),solicitante:lim('solicitante'),telefone:lim('telefone'),
     endereco:lim('endereco'),bairro:lim('bairro'),cidade:cidadeAtual().nome,categoria:lim('categoria'),
-    prioridade:f.get('prioridade'),status:f.get('status'),data:agora(),
+    prioridade:f.get('prioridade'),status:f.get('status'),data:dataPedido,
     canal:lim('canal'),protocolo:lim('protocolo'),meio:'',indicacao:'',
-    enviada:lim('canal')?agora():'',respondida:'',resposta:'',lat:null,lon:null};
+    /* se há setor mas ninguém disse quando encaminhou, vale hoje */
+    enviada:encaminhado || (lim('canal')?agora():''),
+    respondida:realizado,resposta:'',lat:null,lon:null};
   demandas.unshift(dem);
   salvar('demandas',dem); e.target.reset(); closeModal(); renderDemandas(); renderDash();
   const mapaVisivel=()=>document.getElementById('view-mapa').classList.contains('is-visible');
@@ -6360,19 +6480,34 @@ document.getElementById('formPerfil').addEventListener('submit',e=>{
 });
 function agora(){ return new Date().toLocaleDateString('pt-BR'); }
 
-['fDemandaBusca','fDemandaStatus','fDemandaPrio','fDemandaTema'].forEach(id=>document.getElementById(id).addEventListener('input',renderDemandas));
+['fDemandaBusca','fDemandaStatus','fDemandaPrio','fDemandaTema','fDemandaSetor'].forEach(id=>document.getElementById(id).addEventListener('input',renderDemandas));
 document.getElementById('fDemandaLimpar').addEventListener('click',()=>{
   document.getElementById('fDemandaBusca').value='';
   document.getElementById('fDemandaStatus').value='';
   document.getElementById('fDemandaPrio').value='';
   document.getElementById('fDemandaTema').value='';
+  document.getElementById('fDemandaSetor').value='';
   renderDemandas();
 });
 // criação rápida: leva o que foi digitado direto para o formulário
+/* Toda vez que o formulário de demanda abre, a data e a hora do pedido
+   vêm preenchidas com agora — que é o caso de quase sempre. Quem está
+   lançando uma demanda antiga é só trocar. */
+function prepararFormDemanda(){
+  const f=document.getElementById('formDemanda');
+  f.reset();
+  f.dataPedido.value=hojeIsoBR();
+  f.horaPedido.value=horaAgora();
+  f.enviadaEm.value=''; f.respondidaEm.value='';
+}
+function abrirNovaDemanda(){
+  prepararFormDemanda();
+  openModal('modal-demanda');
+}
 function quickAddDemanda(){
   const inp=document.getElementById('qaDemanda');
   const f=document.getElementById('formDemanda');
-  f.reset(); f.titulo.value=inp.value.trim();
+  prepararFormDemanda(); f.titulo.value=inp.value.trim();
   inp.value=''; openModal('modal-demanda');
   setTimeout(()=>{ (f.titulo.value? f.solicitante : f.titulo).focus(); },80);
 }
