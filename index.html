@@ -1151,6 +1151,16 @@ body.is-locked{overflow:hidden}
 }
 @keyframes sino{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(11deg)}95%{transform:rotate(-9deg)}}
 .gate__wait i{--sz:25px; width:25px; height:25px; background:var(--amber)}
+/* o aviso de teste vencido não precisa balançar como o sino: é notícia
+   ruim, e um ícone pulando em cima dela fica deselegante */
+.gate__wait--alerta{animation:none; background:#fdeaea}
+.gate__wait--alerta i{background:var(--red)}
+.gate__msg--calma{
+  background:#eef6ef; border:1px solid #d6e7d9; color:var(--green-800);
+  border-radius:11px; padding:11px 13px; font-size:.84rem; text-align:left;
+}
+#gateVencido .gate__go{margin-top:16px}
+#gateVencido .gate__go + .gate__go{margin-top:8px}
 .gate__pe{
   margin-top:24px; padding-top:16px; border-top:1px solid var(--line);
   font-size:.78rem; color:var(--muted); line-height:1.6;
@@ -1333,25 +1343,6 @@ body.is-locked{overflow:hidden}
 .papel__op.active strong{color:var(--green-800)}
 .field__dica{display:block;margin-top:6px;font:400 .74rem/1.4 'Inter',sans-serif;color:var(--muted)}
 @media(max-width:420px){.papel__opcoes{grid-template-columns:1fr}}
-
-/* ===== painel do dono (gabinetes atendidos) ===== */
-.donos{display:grid;gap:14px}
-.dono{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff}
-.dono__topo{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap}
-.dono__quem{display:flex;flex-direction:column;gap:2px;min-width:0}
-.dono__quem strong{font:700 1rem/1.25 'Sora','Inter',sans-serif;color:var(--ink)}
-.dono__quem small{font:400 .82rem/1.4 'Inter',sans-serif;color:var(--muted)}
-.dono__campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
-.dono__campos .field{display:block;margin:0}
-.dono__campos .field>span{display:block;font:600 .7rem/1 'Inter',sans-serif;letter-spacing:.04em;
-  text-transform:uppercase;color:var(--slate);margin-bottom:6px}
-.dono__campos select,.dono__campos input{width:100%;padding:10px 12px;border:1px solid #dde6dd;
-  border-radius:10px;font:400 .88rem/1.3 'Inter',sans-serif;background:#fff;color:var(--ink)}
-.dono__campos select:disabled,.dono__campos input:disabled{opacity:.55}
-.dono__rodape{margin-top:12px;padding-top:11px;border-top:1px solid var(--line);
-  font:500 .82rem/1.4 'Inter',sans-serif;color:var(--slate)}
-.dono__rodape--cheio{color:var(--red)}
-@media(max-width:560px){.dono__campos{grid-template-columns:1fr}}
 
 /* município + UF lado a lado no cadastro */
 .gate__card .field--dupla{display:grid;grid-template-columns:1fr 84px;gap:10px;margin-bottom:14px}
@@ -1652,10 +1643,10 @@ body.is-locked{overflow:hidden}
             <span class="papel__rotulo">Você é</span>
             <div class="papel__opcoes" role="radiogroup" aria-label="Você é">
               <button type="button" class="papel__op active" data-papel="vereador" role="radio" aria-checked="true">
-                <strong>O vereador</strong><small>abre um gabinete novo</small>
+                <strong>O vereador</strong><small>abre um gabinete novo, vazio</small>
               </button>
               <button type="button" class="papel__op" data-papel="assessor" role="radio" aria-checked="false">
-                <strong>Da equipe</strong><small>entra no gabinete do vereador</small>
+                <strong>Da equipe</strong><small>entra com o código do vereador</small>
               </button>
             </div>
           </div>
@@ -1673,10 +1664,12 @@ body.is-locked{overflow:hidden}
             <label><span>UF</span>
               <input type="text" name="uf" maxlength="2" autocomplete="address-level1" placeholder="MG"></label>
           </div>
+          <!-- Só aparece para quem é DA EQUIPE. O vereador não usa código:
+               ele abre um gabinete novo e vazio, que é dele. -->
           <label class="field" id="campoConvite" hidden>
             <span id="rotuloConvite">Código do gabinete</span>
-            <input type="text" name="convite" autocomplete="off" placeholder="o código que te mandaram">
-            <small class="field__dica" id="dicaConvite">Sem esse código não dá para entrar no gabinete. Peça pelo WhatsApp a quem te convidou.</small>
+            <input type="text" name="convite" autocomplete="off" placeholder="o código que o vereador te mandou">
+            <small class="field__dica" id="dicaConvite">É esse código que liga você aos dados do mandato. O vereador gera em <strong>Acessos</strong>.</small>
           </label>
           <label class="field">
             <span>Senha</span>
@@ -1716,6 +1709,20 @@ body.is-locked{overflow:hidden}
         <button class="btn btn--ghost gate__go" type="button" id="gateSair">Sair</button>
       </div>
 
+      <!-- o teste acabou, ou o gabinete foi suspenso. Os dados continuam
+           todos lá: o banco só parou de entregá-los até acertar. -->
+      <div class="gate__step" id="gateVencido" hidden>
+        <div class="gate__wait gate__wait--alerta" aria-hidden="true"><i data-i="clock"></i></div>
+        <h2 class="gate__h2" id="vencidoTitulo">O teste terminou</h2>
+        <p class="gate__msg" id="vencidoMsg"></p>
+        <p class="gate__msg gate__msg--calma">
+          <strong>Nada foi apagado.</strong> Demandas, apoiadores, agenda e equipe
+          continuam guardados e voltam inteiros assim que o acesso for liberado.
+        </p>
+        <a class="btn btn--primary gate__go" id="vencidoFalar" href="#" target="_blank" rel="noopener">Falar com quem administra</a>
+        <button class="btn btn--ghost gate__go" type="button" id="vencidoSair">Sair</button>
+      </div>
+
       <p class="gate__pe" id="gateModoLocal" hidden>
         Rodando em <strong>modo local</strong> — os dados ficam só neste navegador.
       </p>
@@ -1748,7 +1755,6 @@ body.is-locked{overflow:hidden}
     <a class="menu__item" data-view="mapa" href="#"><i data-i="map"></i>Mapa</a>
     <a class="menu__item" data-view="relatorios" href="#"><i data-i="chart"></i>Relatórios</a>
     <a class="menu__item" data-view="acessos" href="#" id="menuAcessos" hidden><i data-i="users"></i>Acessos<span class="menu__badge" id="badgeAcessos" hidden>0</span></a>
-    <a class="menu__item" data-view="dono" href="#" id="menuDono" hidden><i data-i="grid"></i>Gabinetes atendidos</a>
     <a class="menu__item" data-view="config" href="#"><i data-i="gear"></i>Configurações</a>
   </nav>
 
@@ -2193,35 +2199,6 @@ body.is-locked{overflow:hidden}
       </div>
       <div id="bdayGroups"></div>
       <div class="empty" id="emptyBday" hidden><i data-i="cake"></i><p>Nenhum aniversário nos próximos 30 dias.</p></div>
-    </section>
-
-    <!-- ============ PAINEL DO DONO (só para quem vende o sistema) ============ -->
-    <section class="view" id="view-dono">
-      <div class="stats" id="donoResumo"></div>
-      <div class="panel">
-        <header class="panel__head">
-          <div><h3>Gabinetes atendidos</h3><p>Cada cliente, o plano dele e quantas vagas ainda cabem</p></div>
-          <button class="btn btn--ghost btn--sm" id="btDonoAtualizar">Atualizar</button>
-        </header>
-        <div class="convite">
-          <div class="convite__texto">
-            <strong>Abrir um gabinete novo</strong>
-            <small>Fechou com um vereador? Gere o código e mande para ele. É com esse código que ele cria a conta e o gabinete dele nasce. Sem código, ninguém abre gabinete no sistema.</small>
-          </div>
-          <button class="btn btn--primary" id="btConviteGabinete"><i data-i="plus"></i>Gerar código</button>
-        </div>
-        <div class="convite__saida" id="saidaConviteGabinete" hidden>
-          <span class="convite__codigo" id="codigoConviteGabinete"></span>
-          <button class="btn btn--ghost btn--sm" id="btCopiarConviteGabinete">Copiar</button>
-          <small id="validadeConviteGabinete"></small>
-        </div>
-        <div class="donos" id="listaDono"></div>
-        <p class="acessos__ajuda">
-          Você enxerga o gabinete, o plano e quem tem acesso — o que precisa para cobrar e dar suporte.
-          <strong>Demandas, apoiadores e agenda dos clientes não aparecem aqui</strong>, e o banco bloqueia
-          mesmo que você tente: isso é dado de cidadão, não é seu.
-        </p>
-      </div>
     </section>
 
     <!-- ============ CONFIGURAÇÕES ============ -->
@@ -3344,8 +3321,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
    Enquanto estiverem em branco, o sistema roda em MODO LOCAL:
    funciona normalmente, mas os dados ficam só neste navegador.
+
+   -------------------------------------------------------------------
+   suporte = o seu WhatsApp, só com números (DDD + número).
+
+   É o botão que aparece para o cliente quando o teste dele vence ou o
+   gabinete é suspenso. Em branco, o botão simplesmente não aparece e a
+   tela só explica o que aconteceu.
    ===================================================================== */
 window.SUPA_CONFIG = {
+  suporte: '',
   url:     'https://ywzbpheolvsgwawnfdrs.supabase.co',
   anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl3emJwaGVvbHZzZ3dhd25mZHJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MDgyNTksImV4cCI6MjExMDA4NDI1OX0.UNp4ZQLO4zoQZd81hbhDgxxctxdzRRZyZW8YwHQ1GcQ'
 };
@@ -3370,7 +3355,6 @@ let usuario  = null;   // quem está logado
 let membro   = null;   // a ficha dele em "membros" (papel, aprovado)
 let gabineteId = null; // o gabinete dele (o sistema atende vários)
 let papelNovo  = 'vereador'; // no cadastro: abre gabinete ou entra num com código
-let ehDono     = false;      // dono da plataforma (quem vende o sistema)
 let membros  = [];     // equipe inteira (só o admin enxerga)
 let fila     = [];     // alterações feitas sem internet, esperando subir
 let jaEntrou = false;  // impede o app de iniciar duas vezes
@@ -3767,10 +3751,58 @@ function renderAcessos(){
 /* ===== TELA DE LOGIN =============================================== */
 let abaLogin = 'entrar';
 function mostrarPasso(id){
-  ['gateLoading','gateForm','gatePendente'].forEach(p => {
+  ['gateLoading','gateForm','gatePendente','gateVencido'].forEach(p => {
     const el = document.getElementById(p); if(el) el.hidden = (p !== id);
   });
 }
+/* ===== GABINETE SEM ACESSO LIBERADO ================================
+   O banco só entrega demanda, apoiador, agenda e equipe de gabinete
+   'ativo' ou 'teste' dentro do prazo. Quando não é o caso, em vez de o
+   cliente ver um sistema vazio — que parece perda de dados e assusta —
+   paramos aqui e explicamos. Os dados continuam intactos no banco.
+   ================================================================== */
+function situacaoLiberada(g){
+  if(!g) return true;                               // na dúvida, deixa entrar
+  if(g.situacao === 'ativo') return true;
+  if(g.situacao !== 'teste') return false;          // suspenso ou cancelado
+  if(!g.expira_em) return true;
+  return g.expira_em >= hojeIso();                  // 'aaaa-mm-dd' compara bem como texto
+}
+function hojeIso(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function mostrarVencido(g){
+  const tit = document.getElementById('vencidoTitulo');
+  const msg = document.getElementById('vencidoMsg');
+  const sit = g?.situacao;
+  if(sit === 'suspenso' || sit === 'cancelado'){
+    if(tit) tit.textContent = 'Acesso suspenso';
+    if(msg) msg.textContent = 'O acesso deste gabinete está suspenso no momento. '
+      + 'Fale com quem administra o sistema para reativar.';
+  } else {
+    const ate = g?.expira_em ? brDeIsoSimples(g.expira_em) : '';
+    if(tit) tit.textContent = 'O teste terminou';
+    if(msg) msg.textContent = ate
+      ? `O período de teste deste gabinete foi até ${ate}. Para continuar usando, é preciso contratar.`
+      : 'O período de teste deste gabinete terminou. Para continuar usando, é preciso contratar.';
+  }
+  /* o WhatsApp de suporte é você quem põe no config.js; sem ele, o botão
+     some em vez de levar a lugar nenhum */
+  const bt  = document.getElementById('vencidoFalar');
+  const tel = String(CFG.suporte || '').replace(/\D/g, '');
+  if(bt){
+    bt.hidden = !tel;
+    if(tel) bt.href = 'https://wa.me/55' + tel
+      + '?text=' + encodeURIComponent('Olá! Sobre o acesso do meu gabinete no Meu Mandato.');
+  }
+  mostrarPasso('gateVencido');
+}
+function brDeIsoSimples(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+
 function erroLogin(msg){
   const el = document.getElementById('gateErro');
   el.hidden = !msg; el.textContent = msg || '';
@@ -3783,7 +3815,7 @@ function traduzErro(msg){
   if(m.includes('email not confirmed')) return 'Confirme o e-mail que você recebeu antes de entrar.';
   if(m.includes('unable to validate email')) return 'E-mail inválido.';
   if(m.includes('cadastro só com código') || m.includes('cadastro so com codigo'))
-    return 'Para criar conta é preciso um código. Peça a quem administra o sistema.';
+    return 'O sistema ainda está com a regra antiga de cadastro. Avise quem administra.';
   if(m.includes('convite')) return 'Esse código não vale: ou foi digitado errado, ou já foi usado, ou venceu. Peça outro a quem te convidou.';
   if(m.includes('rate limit') || m.includes('too many')) return 'Muitas tentativas. Espere um minuto e tente de novo.';
   if(m.includes('failed to fetch') || m.includes('networkerror')) return 'Sem conexão com o servidor. Verifique sua internet.';
@@ -3805,9 +3837,9 @@ function ligarAbas(){
       if(pp) pp.hidden = !criandoOnline;
       mostrarCampoConvite(criandoOnline);
       document.getElementById('gateBtn').textContent = (abaLogin === 'criar') ? 'Criar minha conta' : 'Entrar';
-      /* O Google serve para ENTRAR, não para criar conta: quem abre conta
-         precisa informar o código do gabinete, e o Google não tem onde
-         carregar esse código. Por isso o botão some na aba "Criar conta". */
+      /* O botão só aparece na aba "Entrar". Na aba "Criar conta" ele some
+         de propósito: é lá que a pessoa diz se é o vereador ou da equipe,
+         e o Google não tem onde carregar essa escolha nem o código. */
       mostrarBotaoGoogle(abaLogin === 'entrar');
       document.querySelector('#formLogin input[name="senha"]')
         .setAttribute('autocomplete', abaLogin === 'criar' ? 'new-password' : 'current-password');
@@ -3820,11 +3852,12 @@ function abrirAba(qual){
 }
 
 /* ===== ENTRAR COM O GOOGLE =========================================
-   O Google é só um jeito mais rápido de entrar para quem JÁ tem conta
-   no sistema (o mesmo e-mail). Criar conta continua sendo pelo formulário,
-   com o código do gabinete, porque é esse código que liga a pessoa ao
-   mandato certo. Se alguém sem conta tentar pelo Google, o banco recusa
-   e nós explicamos o porquê em vez de mostrar um erro técnico.
+   Atalho de entrada para quem já tem conta, com o mesmo e-mail. Quem
+   nunca entrou e clica aqui cai no mesmo caminho do vereador: o banco
+   abre um gabinete novo e vazio no nome dele. Quem é DA EQUIPE não deve
+   entrar por aqui da primeira vez — sem o código, o Google não tem como
+   dizer a qual gabinete a pessoa pertence, e ela acabaria num gabinete
+   só dela. Por isso o botão não aparece na aba "Criar conta".
    ================================================================== */
 function urlDeVolta(){
   return location.origin + location.pathname;   // sem ?nada e sem #nada
@@ -3867,7 +3900,7 @@ function recadoDoGoogle(){
   try{ history.replaceState({}, '', urlDeVolta()); }catch(e){}
   if(cod === 'access_denied') return 'A entrada pelo Google foi cancelada.';
   if(desc.includes('database') || desc.includes('convite') || desc.includes('código'))
-    return 'Esta conta do Google ainda não tem acesso. Crie a conta em "Criar conta", com o código do gabinete — depois o botão do Google funciona com o mesmo e-mail.';
+    return 'Não deu para abrir a conta por aqui. Use "Criar conta" com e-mail e senha — depois o botão do Google funciona com o mesmo e-mail.';
   return 'Não deu para entrar pelo Google. Tente de novo ou use e-mail e senha.';
 }
 
@@ -3891,7 +3924,7 @@ function ligarFormLogin(){
            o caso e cobra o código quando faz falta. */
         const convite = (f.get('convite') || '').trim();
         if(papelNovo === 'assessor' && !convite){
-          erroLogin('Peça o código do gabinete ao vereador. É ele que liga a sua conta aos dados do mandato.');
+          erroLogin('Peça o código ao vereador: ele gera em Acessos. É esse código que liga a sua conta aos dados do mandato — sem ele, você abriria um gabinete vazio só seu.');
           btn.disabled = false; btn.textContent = 'Criar minha conta';
           return;
         }
@@ -3931,6 +3964,7 @@ function ligarFormLogin(){
   });
 
   document.getElementById('gateSair').addEventListener('click', sair);
+  document.getElementById('vencidoSair')?.addEventListener('click', sair);
 }
 
 async function sair(){
@@ -4244,17 +4278,20 @@ async function iniciarSistema(boot){
       return;
     }
 
+    /* O gabinete tem acesso liberado? Teste vencido, suspenso ou
+       cancelado param aqui. O banco já não entregaria os dados de
+       qualquer jeito (as regras de acesso cuidam disso); esta tela
+       existe para a pessoa entender o motivo em vez de ver tudo vazio. */
+    const { data: fichaGab } = await sb.from('gabinetes')
+      .select('situacao, expira_em').eq('id', membro.gabinete_id).maybeSingle();
+    if(!situacaoLiberada(fichaGab)){
+      jaEntrou = false;
+      mostrarVencido(fichaGab);
+      return;
+    }
+
     if(jaEntrou) return;
     jaEntrou = true;
-
-    /* dono da plataforma é quem está em 'plataforma_admins'. As regras do
-       banco só deixam cada um ver a própria ficha, então isto volta vazio
-       para todo mundo que não for. */
-    const { data: fichaDono } = await sb.from('plataforma_admins')
-      .select('user_id').eq('user_id', usuario.id).maybeSingle();
-    ehDono = !!fichaDono;
-    const menuDono = document.getElementById('menuDono');
-    if(menuDono) menuDono.hidden = !ehDono;
 
     await baixarTudo();
     await semearSeVazio(exemplo);
@@ -4366,21 +4403,16 @@ document.getElementById('btCopiarConvite')?.addEventListener('click', async () =
 function mostrarCampoConvite(criandoOnline){
   const cv = document.getElementById('campoConvite');
   if(cv){
-    /* Ninguém entra sem código: o assessor usa o código do gabinete, e o
-       vereador usa o código de abertura que o dono do sistema manda. A
-       única exceção é a primeiríssima conta do sistema, que não tem de
-       quem receber código — por isso aqui o campo não é obrigatório
-       para o vereador; quem decide é o banco. */
+    /* O código só existe para quem é DA EQUIPE: é ele que liga a conta do
+       assessor ao gabinete do vereador, para os dois verem os mesmos
+       dados. O vereador não usa código nenhum — ele abre um gabinete
+       novo, vazio, que é dele. Por isso o campo some quando o papel
+       escolhido é "o vereador". */
     const assessor = papelNovo === 'assessor';
-    cv.hidden = !criandoOnline;
-    cv.querySelector('input').required = criandoOnline && assessor;
-    if(!criandoOnline) cv.querySelector('input').value = '';
-    const rot  = document.getElementById('rotuloConvite');
-    const dica = document.getElementById('dicaConvite');
-    if(rot)  rot.textContent = assessor ? 'Código do gabinete' : 'Código de abertura de gabinete';
-    if(dica) dica.innerHTML = assessor
-      ? 'Peça ao vereador: ele gera em <strong>Acessos</strong>.'
-      : 'É o código que você recebe de quem administra o Meu Mandato ao fechar o contrato.';
+    const vale = criandoOnline && assessor;
+    cv.hidden = !vale;
+    cv.querySelector('input').required = vale;
+    if(!vale) cv.querySelector('input').value = '';
   }
   /* o município é do gabinete, então só se pergunta a quem está abrindo
      um. Para o assessor, ele já existe — vem do gabinete do vereador. */
@@ -4398,153 +4430,6 @@ document.querySelectorAll('.papel__op').forEach(b => {
     mostrarCampoConvite(true);
     erroLogin('');
   });
-});
-
-/* ===== PAINEL DO DONO =====
-   A lista dos gabinetes que usam o sistema, com plano e situação. Quem
-   decide o que aparece aqui é o banco: a visão 'painel_gabinetes' roda
-   com as regras de acesso de quem consulta, então um vereador comum só
-   enxergaria o próprio gabinete nela. */
-const SITUACOES = {
-  teste:     'Em teste',
-  ativo:     'Ativo',
-  suspenso:  'Suspenso',
-  cancelado: 'Cancelado'
-};
-function dinheiro(centavos){
-  return (centavos / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
-}
-const ACERVOS = [
-  ['',              'Nenhum — telas de legislação escondidas'],
-  ['patos-ze-luiz', 'Patos de Minas (13.634 normas)']
-];
-async function renderDono(){
-  const box = document.getElementById('listaDono');
-  const resumo = document.getElementById('donoResumo');
-  if(!box) return;
-  if(!ONLINE || !ehDono){
-    box.innerHTML = '<p class="acessos__vazio">Esta tela é de quem administra o sistema.</p>';
-    if(resumo) resumo.innerHTML = '';
-    return;
-  }
-  box.innerHTML = '<p class="acessos__vazio">Carregando…</p>';
-
-  const [g, p] = await Promise.all([
-    sb.from('painel_gabinetes').select('*').order('criado_em'),
-    sb.from('planos').select('*').eq('ativo', true).order('ordem')
-  ]);
-  if(g.error){ box.innerHTML = '<p class="acessos__vazio">Não foi possível carregar a lista.</p>'; return; }
-
-  const gabs   = g.data || [];
-  const planos = p.data || [];
-
-  const ativos = gabs.filter(x => x.situacao === 'ativo');
-  const mrr    = ativos.reduce((t, x) => t + (x.preco_mensal_centavos || 0), 0);
-  const emTeste = gabs.filter(x => x.situacao === 'teste').length;
-  if(resumo){
-    resumo.innerHTML = [
-      ['grid','green','Gabinetes atendidos', gabs.length],
-      ['target','blue','Contratos ativos', ativos.length],
-      ['heart','gold','Por mês', dinheiro(mrr)],
-      ['users','green','Em teste', emTeste]
-    ].map(([ic,c,lb,v]) => `<article class="stat"><div class="stat__ico stat__ico--${c}"><i data-i="${ic}"></i></div>
-      <div class="stat__info"><span>${lb}</span><strong>${v}</strong></div></article>`).join('');
-    paintIcons(resumo);
-  }
-
-  if(!gabs.length){ box.innerHTML = '<p class="acessos__vazio">Nenhum gabinete cadastrado ainda.</p>'; return; }
-
-  box.innerHTML = gabs.map(x => {
-    const vagas = x.vagas_livres;
-    const lotado = vagas <= 0;
-    /* ATENÇÃO: cada 'x' aqui é um gabinete de OUTRO cliente, e o nome e o
-       município foram digitados por ele. Esta tela é a do dono da
-       plataforma — um texto não escapado aqui roda com a SESSÃO DO DONO,
-       que enxerga todos os gabinetes. É o pior lugar do sistema para
-       esquecer um escapaHtml(). */
-    const opcoesPlano = planos.map(pl =>
-      `<option value="${escapaHtml(pl.codigo)}" ${pl.codigo === x.plano_codigo ? 'selected' : ''}>${escapaHtml(pl.nome)} — ${dinheiro(pl.preco_mensal_centavos)}/mês · ${pl.limite_membros} pessoas</option>`
-    ).join('');
-    const opcoesSit = Object.entries(SITUACOES).map(([k, rot]) =>
-      `<option value="${escapaHtml(k)}" ${k === x.situacao ? 'selected' : ''}>${escapaHtml(rot)}</option>`
-    ).join('');
-    /* O acervo legislativo é a legislação do município dentro do sistema.
-       Montar o de uma câmara nova é trabalho de implantação; aqui só se
-       liga para o cliente certo — e é o que faz as telas de legislação
-       aparecerem no menu dele. */
-    const opcoesAcervo = ACERVOS.map(([cod, rot]) =>
-      `<option value="${escapaHtml(cod)}" ${cod === (x.acervo || '') ? 'selected' : ''}>${escapaHtml(rot)}</option>`
-    ).join('');
-    return `<article class="dono">
-      <div class="dono__topo">
-        <div class="dono__quem">
-          <strong>${escapaHtml(x.nome) || '(sem nome)'}</strong>
-          <small>${escapaHtml(x.parlamentar)}${x.municipio ? ' · ' + escapaHtml(x.municipio) : ''}${x.uf ? '/' + escapaHtml(x.uf) : ''}</small>
-        </div>
-        <span class="tag tag--${x.situacao === 'ativo' ? 'green' : x.situacao === 'teste' ? 'amber' : 'red'}">${escapaHtml(SITUACOES[x.situacao] || x.situacao)}</span>
-      </div>
-      <div class="dono__campos">
-        <label class="field"><span>Plano</span>
-          <select data-gab="${escapaHtml(x.id)}" data-campo="plano_codigo">${opcoesPlano}</select></label>
-        <label class="field"><span>Situação</span>
-          <select data-gab="${escapaHtml(x.id)}" data-campo="situacao">${opcoesSit}</select></label>
-        <label class="field"><span>Vale até</span>
-          <input type="date" data-gab="${escapaHtml(x.id)}" data-campo="expira_em" value="${escapaHtml(x.expira_em)}"></label>
-        <label class="field"><span>Acervo legislativo</span>
-          <select data-gab="${escapaHtml(x.id)}" data-campo="acervo">${opcoesAcervo}</select></label>
-      </div>
-      <div class="dono__rodape${lotado ? ' dono__rodape--cheio' : ''}">
-        ${x.pessoas_com_acesso} de ${x.limite_membros} pessoas com acesso ·
-        ${lotado ? 'sem vaga livre — precisa mudar de plano' : vagas + (vagas === 1 ? ' vaga livre' : ' vagas livres')}
-        · ${x.implantado === false ? '<b>implantação não concluída</b>' : 'implantado'}
-      </div>
-    </article>`;
-  }).join('');
-
-  box.querySelectorAll('[data-gab]').forEach(el => {
-    el.addEventListener('change', () => mudarGabinete(el));
-  });
-}
-async function mudarGabinete(el){
-  const id    = el.dataset.gab;
-  const campo = el.dataset.campo;
-  const valor = el.value || null;
-  el.disabled = true;
-  const { error } = await sb.from('gabinetes').update({ [campo]: valor }).eq('id', id);
-  el.disabled = false;
-  if(error){ toast('Não foi possível salvar a mudança.'); return; }
-  toast('Alteração salva.');
-  renderDono();   // vagas e valor do mês mudam junto com o plano
-}
-document.getElementById('btDonoAtualizar')?.addEventListener('click', renderDono);
-
-/* ===== CONVITE DE GABINETE NOVO (só o dono da plataforma) =====
-   Diferente do convite de equipe: este não tem gabinete nenhum do lado,
-   e é isso que diz ao banco "crie um gabinete para quem usar este
-   código". As regras só deixam quem está em plataforma_admins criar. */
-async function gerarConviteGabinete(){
-  if(!ONLINE || !ehDono) return;
-  const bt = document.getElementById('btConviteGabinete');
-  if(bt){ bt.disabled = true; bt.textContent = 'Gerando…'; }
-  const { data, error } = await sb.from('convites')
-    .insert({ gabinete_id: null, papel: 'admin', criado_por: usuario.id })
-    .select('codigo, expira_em')
-    .single();
-  if(bt){ bt.disabled = false; bt.innerHTML = '<i data-i="plus"></i>Gerar código'; paintIcons(bt.parentElement); }
-  if(error){ toast('Não foi possível gerar o código.'); return; }
-
-  document.getElementById('codigoConviteGabinete').textContent = data.codigo;
-  const val = document.getElementById('validadeConviteGabinete');
-  val.textContent = data.expira_em
-    ? 'vale até ' + new Date(data.expira_em).toLocaleDateString('pt-BR') + ' e abre um gabinete'
-    : 'abre um gabinete';
-  document.getElementById('saidaConviteGabinete').hidden = false;
-}
-document.getElementById('btConviteGabinete')?.addEventListener('click', gerarConviteGabinete);
-document.getElementById('btCopiarConviteGabinete')?.addEventListener('click', async () => {
-  const cod = document.getElementById('codigoConviteGabinete').textContent;
-  try{ await navigator.clipboard.writeText(cod); toast('Código copiado.'); }
-  catch(e){ toast('Copie o código à mão: ' + cod); }
 });
 
 /* ===== ÍCONES (stroke SVG -> CSS mask) ===== */
@@ -6044,7 +5929,6 @@ const TITLES={
   mapa:['Mapa de demandas','Distribuição por bairro'], relatorios:['Relatórios','Indicadores do mandato'],
   aniversarios:['Aniversários','Não deixe ninguém passar batido'], config:['Configurações','Dados do gabinete e do sistema'],
   acessos:['Acessos','Quem pode entrar no sistema'],
-  dono:['Gabinetes atendidos','Os mandatos que usam o Meu Mandato'],
   legis:['Inteligência Legislativa','13.634 normas de Patos de Minas ao seu alcance']
 };
 /* ===== PEDAÇOS PESADOS, CARREGADOS SÓ QUANDO PRECISA ====================
@@ -6087,7 +5971,7 @@ function go(view){
   /* Sem acervo legislativo não há o que mostrar nestas duas telas, e
      mostrar a produção de outro gabinete seria pior do que nada. */
   if((view==='projetos-lei' || view==='legis') && !temAcervo()) view='config';
-  const known=['dashboard','demandas','apoiadores','agenda','assessores','projetos','projetos-lei','mapa','relatorios','aniversarios','config','acessos','legis','dono'];
+  const known=['dashboard','demandas','apoiadores','agenda','assessores','projetos','projetos-lei','mapa','relatorios','aniversarios','config','acessos','legis'];
   const target=known.includes(view)?view:'soon';
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('is-visible'));
   document.getElementById('view-'+target).classList.add('is-visible');
@@ -6099,8 +5983,7 @@ function go(view){
   document.querySelector(`.menu__item[data-view="${view}"]`)?.classList.add('is-active');
   const R={demandas:renderDemandas,apoiadores:renderApoiadores,agenda:renderAgenda,
     assessores:renderAssessores,projetos:renderProjetos,'projetos-lei':renderLeis,mapa:renderMapa,relatorios:renderRelatorios,
-    aniversarios:renderAniversarios,config:fillPerfil,acessos:renderAcessos,legis:renderLegis,
-    dono:(typeof renderDono === 'function' ? renderDono : null)};
+    aniversarios:renderAniversarios,config:fillPerfil,acessos:renderAcessos,legis:renderLegis};
   const render = R[view];
   const pacote = PACOTE_DA_TELA[view];
   if(render){
