@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://sapl.patosdeminas.mg.leg.br https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'">
 <title>Meu Mandato</title>
 <style>
 @font-face {
@@ -874,10 +874,19 @@ textarea.select{resize:vertical;min-height:72px;line-height:1.5}
 .leaflet-marker-icon{cursor:pointer}
 
 /* ===== TOAST ===== */
+/* O aviso fica escondido por visibility, não só pelo deslocamento: o
+   translate de 120% é da ALTURA DELE, e vazio ele tem 28px. 120% disso
+   são 34px, que não vencem os 24px do "bottom" — sobrava uma tirinha
+   verde com o risco dourado aparecendo no rodapé de todas as telas.
+   A visibilidade só desliga depois que a saída termina (delay .35s),
+   para a animação de sair continuar visível. */
 .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120%);z-index:80;background:var(--green-900);
   color:#fff;font-family:'Sora';font-weight:600;font-size:14px;padding:14px 22px;border-radius:12px;
-  box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;border-left:4px solid var(--gold);transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
-.toast.show{transform:translate(-50%,0)}
+  box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;border-left:4px solid var(--gold);
+  visibility:hidden;opacity:0;
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.3),opacity .25s,visibility 0s linear .35s}
+.toast.show{transform:translate(-50%,0);visibility:visible;opacity:1;
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.3),opacity .2s}
 
 /* ===== EMPTY / SOON ===== */
 .empty{text-align:center;padding:60px 20px;color:var(--muted)}
@@ -1496,6 +1505,282 @@ body.is-locked{overflow:hidden}
   #view-projetos .select{flex:1;min-width:142px}
 }
 
+/* ===== BARRA DE ATUALIZAR BASE (legislação) ===== */
+.toolbar--base{margin-bottom:14px}
+.base-aviso{color:var(--muted);font-size:12.5px}
+
+/* =====================================================================
+   DASHBOARD — cartões, gráfico da semana e rosca de andamento
+
+   A grade é declarada por NOME de área (k1..k4, gr, hj, dm, st, ag, aq),
+   e cada cartão diz em qual área mora. Mudar a ordem das telas é mudar
+   três linhas aqui embaixo, sem tocar no HTML.
+   ===================================================================== */
+.dash{
+  display:grid; gap:14px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:
+    "k1 k2" "k3 k4" "gr gr" "hj hj"
+    "dm dm" "st st" "ag ag" "aq aq";
+}
+@media(min-width:900px){
+  .dash{gap:16px;grid-template-areas:
+    "k1 k2" "k3 k4" "gr hj" "dm st" "ag aq";}
+}
+@media(min-width:1280px){
+  .dash{grid-template-columns:repeat(12,minmax(0,1fr));
+    grid-template-areas:
+      "k1 k1 k1 k2 k2 k2 k3 k3 k3 k4 k4 k4"
+      "gr gr gr gr gr gr gr gr hj hj hj hj"
+      "dm dm dm dm dm dm dm st st st st st"
+      "ag ag ag ag ag aq aq aq aq aq aq aq";}
+}
+
+.dcard{
+  position:relative; min-width:0; display:flex; flex-direction:column;
+  background:var(--card); border-radius:20px; padding:18px 20px;
+  box-shadow:0 1px 2px rgba(16,40,26,.04), 0 10px 26px -14px rgba(16,40,26,.16);
+  transition:transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
+}
+.dcard__top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.dcard__top h2{font-family:'Sora';font-size:16px;font-weight:600;letter-spacing:-.015em}
+.dcard__sub{font-size:13px;color:var(--muted);margin-top:2px}
+.dcard__selo{font-size:12.5px;font-weight:600;color:var(--green-700);background:#e9f5ec;
+  border-radius:999px;padding:5px 12px;white-space:nowrap}
+
+/* o número grande, encostado no pé do cartão como no modelo */
+.dcard__num{font-family:'Sora';font-size:44px;font-weight:700;line-height:1;
+  letter-spacing:-.04em;margin-top:auto;padding-top:14px}
+.dcard__pe{font-size:12.5px;color:var(--muted);font-style:normal;margin-top:8px}
+
+/* a setinha que abre a tela: gira ao passar o mouse */
+.dcard__go{width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;
+  cursor:pointer;background:none;box-shadow:inset 0 0 0 1.5px currentColor;color:var(--ink);
+  transition:transform .3s cubic-bezier(.22,1,.36,1), background-color .2s, color .2s}
+.dcard__go i{width:16px;height:16px}
+.dcard__go:hover{transform:rotate(45deg);background:var(--ink);color:var(--card)}
+.dcard__go:focus-visible{outline:none;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--green)}
+
+/* o cartão de destaque, verde escuro */
+.dcard--hero{color:#eaf6ee;background:linear-gradient(135deg,var(--green-800) 0%,var(--green-900) 100%);
+  box-shadow:0 14px 30px -16px rgba(6,61,34,.7)}
+.dcard--hero h2{color:#eaf6ee}
+.dcard--hero .dcard__pe{color:#a8d8bb}
+.dcard--hero .dcard__go{color:#eaf6ee}
+.dcard--hero .dcard__go:hover{background:#eaf6ee;color:var(--green-900)}
+.dcard--hero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(90% 80% at 100% 100%,rgba(255,223,0,.18),transparent 60%)}
+
+/* ---------- gráfico da semana ---------- */
+.barras{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;
+  align-items:end;min-height:168px;margin-top:14px;flex:1}
+.barra{display:grid;grid-template-rows:1fr auto auto;gap:7px;min-width:0;align-content:end;height:100%}
+.barra__tubo{position:relative;align-self:end;width:min(100%,34px);margin:0 auto;border-radius:999px;
+  background:var(--bg);min-height:8px;overflow:hidden}
+.barra__fill{position:absolute;inset:auto 0 0 0;border-radius:999px;
+  background:linear-gradient(180deg,var(--green-600),var(--green-800));
+  animation:barra-sobe .7s cubic-bezier(.16,1,.3,1) both}
+.barra--hoje .barra__fill{background:linear-gradient(180deg,var(--gold),var(--gold-600))}
+.barra--vazia .barra__fill{background:repeating-linear-gradient(-45deg,var(--line) 0 3px,transparent 3px 8px)}
+.barra__n{font-family:'Sora';font-size:13px;font-weight:700;text-align:center;color:var(--ink)}
+.barra__d{font-size:11.5px;text-align:center;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.barra--hoje .barra__d{color:var(--green-700);font-weight:700}
+@keyframes barra-sobe{from{transform:translateY(100%)}to{transform:none}}
+
+/* ---------- hoje ---------- */
+.hoje__item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.hoje__item:last-of-type{border-bottom:0}
+.hoje__ico{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;border-radius:12px}
+.hoje__ico--gold{background:#fdf3d6;color:#a9820a}
+.hoje__ico--green{background:#e6f6ec;color:var(--green-700)}
+.hoje__txt{min-width:0;flex:1}
+.hoje__txt b{display:block;font-family:'Sora';font-size:14px;font-weight:600}
+.hoje__txt p{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- rosca de andamento ---------- */
+.rosca{position:relative;display:grid;place-items:center;margin:6px auto 0;width:100%;max-width:230px;flex:1}
+.rosca svg{width:100%;height:auto;overflow:visible}
+.rosca__centro{position:absolute;text-align:center;line-height:1.1}
+.rosca__centro strong{display:block;font-family:'Sora';font-size:32px;font-weight:700;letter-spacing:-.04em}
+.rosca__centro span{font-size:12px;color:var(--muted)}
+.rosca__fatia{transition:stroke-dasharray .9s cubic-bezier(.65,0,.35,1)}
+.rosca__legenda{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:16px;font-size:13px;color:var(--slate)}
+.rosca__legenda li{display:inline-flex;align-items:center;gap:8px}
+.rosca__legenda i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.rosca__legenda b{font-family:'Sora';font-weight:700;color:var(--ink)}
+
+/* ---------- ajustes finos ---------- */
+.dcard .demands{margin-top:4px}
+.dcard .agenda{margin-top:4px;flex:1}
+.dcard__rodape{margin-top:14px;width:100%}
+.dcard .quick__grid{margin-top:10px}
+@media(max-width:560px){
+  .dcard{padding:16px}
+  .dcard__num{font-size:36px}
+  .barras{gap:6px;min-height:140px}
+}
+
+/* =====================================================================
+   BOTÕES E ALINHAMENTO
+
+   O desenho dos botões e da régua dos controles, aprovado em 02/12/2026.
+   Vem depois das regras antigas de propósito: reescreve por cima delas,
+   então o .btn lá de cima continua valendo para o que não foi mudado.
+
+   1. Botão em pílula (canto totalmente redondo), não mais retângulo.
+   2. Primário em degradê de cima para baixo (verde bandeira → verde
+      fundo de sidebar), que dá relevo sem sombra colorida.
+   3. Secundário branco com um fio escuro fino por dentro (box-shadow
+      inset, não border: assim a altura não muda) e fundo verde bem
+      claro ao passar o mouse.
+   4. Todo controle da mesma linha com a MESMA altura (--ctrl-h). É isso
+      que faz a barra de filtros parecer alinhada: hoje a busca tem 45px,
+      o botão 43px, e esses 2px desencontrados são o que salta aos olhos.
+   5. Anel de foco grosso e visível para quem navega pelo teclado.
+   ===================================================================== */
+
+:root{
+  --ctrl-h: 46px;            /* altura única de botão, busca e seletor */
+  --ctrl-h-sm: 38px;
+  --fy-soft: #e9f5ec;        /* verde quase branco, para o hover do branco */
+  --fy-line: var(--green-900);
+  --fy-ring: 0 0 0 3px #fff, 0 0 0 5px var(--green);
+}
+
+/* ---------- 1, 2, 3: o botão ---------- */
+.btn{
+  /* min-height, não height: assim o botão fica na régua dos 46px com
+     todo mundo, mas ainda cresce se o rótulo quebrar em duas linhas num
+     celular estreito, em vez de cortar o texto. */
+  min-height: var(--ctrl-h);
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 0;
+  font-size: 14.5px;
+  gap: 10px;
+  letter-spacing: -.01em;
+  transition: background-color .2s, box-shadow .2s, color .2s, transform .25s cubic-bezier(.22,1,.36,1);
+}
+.btn i{ width: 19px; height: 19px }
+
+.btn--primary{
+  background: linear-gradient(180deg, var(--green), var(--green-900));
+  color: #f2f8f4;
+  box-shadow: none;
+}
+.btn--primary:hover{
+  background: linear-gradient(180deg, var(--green-600), var(--green-800));
+}
+
+.btn--ghost{
+  background: #fff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--fy-line);
+}
+.btn--ghost:hover{
+  background: var(--fy-soft);
+  color: var(--ink);
+}
+
+.btn--gold{
+  background: linear-gradient(180deg, var(--gold), var(--gold-600));
+  color: var(--green-900);
+}
+
+.btn--excluir{
+  background: linear-gradient(180deg, #e05242, #b32f22);
+  box-shadow: none;
+}
+.btn--excluir:hover{ background: linear-gradient(180deg, #e86555, #c23c2d) }
+
+.btn--sm{
+  min-height: var(--ctrl-h-sm);
+  height: auto;
+  padding: 0 15px;
+  font-size: 13px;
+}
+.btn--sm i{ width: 16px; height: 16px }
+
+/* o botão largo (entrar, salvar no celular) segue o mesmo primário */
+.btn-block{
+  border-radius: 999px;
+  padding: 14px;
+  background: linear-gradient(180deg, var(--green), var(--green-900));
+  color: #f2f8f4;
+}
+.btn-block:hover{ background: linear-gradient(180deg, var(--green-600), var(--green-800)) }
+
+/* o texto-botão ("Limpar filtros") vira pílula discreta, na mesma régua */
+.btn-text{
+  height: var(--ctrl-h-sm);
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0 14px;
+}
+
+/* ---------- 4: tudo da mesma altura, tudo redondo ---------- */
+.search,
+.select{
+  height: var(--ctrl-h);
+  border-radius: 999px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.search{ padding-left: 18px; padding-right: 18px }
+.search input{ padding: 0 }
+/* a seta do seletor é a nativa do navegador, que já reserva o espaço dela:
+   só o lado esquerdo precisa acompanhar a busca. Empurrar a direita aqui
+   espremia o texto no celular ("Todos os resp…"). */
+.select{ padding-left: 18px }
+
+.icon-btn{
+  width: var(--ctrl-h);
+  height: var(--ctrl-h);
+  border-radius: 50%;
+  border: 0;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .2s, color .2s;
+}
+.icon-btn:hover{
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1.5px var(--green);
+  color: var(--green);
+}
+
+/* a barra de filtros: tudo centrado na mesma linha, ação sempre à direita */
+.toolbar{
+  align-items: center;
+  gap: 12px;
+  row-gap: 12px;
+}
+.toolbar__filters{ align-items: center; gap: 12px }
+.toolbar .btn{ margin-left: auto }
+
+/* o cabeçalho da tela, com o título maior e mais fechado, como no modelo */
+.topbar__title h1{
+  font-size: 25px;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+.topbar__title p{ font-size: 13.5px; margin-top: 2px }
+
+/* ---------- 5: foco visível ---------- */
+.btn:focus-visible,
+.btn-block:focus-visible,
+.icon-btn:focus-visible{
+  outline: none;
+  box-shadow: var(--fy-ring);
+}
+
+/* a atração do mouse (ver script.js) é escrita nesta variável */
+.btn--primary{ transform: translate(var(--mx, 0px), var(--my, 0px)) }
+
+@media (prefers-reduced-motion: reduce){
+  .btn--primary{ transform: none }
+  .icon-btn:hover{ transform: none }
+}
+
 </style>
 
 
@@ -1743,9 +2028,7 @@ body.is-locked{overflow:hidden}
     <span class="menu__label">Gestão</span>
     <a class="menu__item is-active" data-view="dashboard" href="#"><i data-i="grid"></i>Dashboard</a>
     <a class="menu__item" data-view="demandas" href="#"><i data-i="file"></i>Demandas</a>
-    <a class="menu__item" data-view="assessores" href="#"><i data-i="users"></i>Assessores</a>
-    <a class="menu__item" data-view="apoiadores" href="#"><i data-i="heart"></i>Apoiadores</a>
-    <a class="menu__item" data-view="projetos" href="#"><i data-i="target"></i>Projetos</a>
+    <a class="menu__item" data-view="projetos" href="#"><i data-i="target"></i>Gestão de demandas</a>
     <a class="menu__item" data-view="projetos-lei" href="#" id="menuLeis" hidden><i data-i="scale"></i>Projetos de Lei</a>
     <a class="menu__item" data-view="legis" href="#" id="menuLegis" hidden><i data-i="search"></i>Inteligência Legislativa</a>
 
@@ -1754,7 +2037,12 @@ body.is-locked{overflow:hidden}
     <a class="menu__item" data-view="aniversarios" href="#"><i data-i="cake"></i>Aniversários<span class="menu__badge" id="badgeBday" hidden>0</span></a>
     <a class="menu__item" data-view="mapa" href="#"><i data-i="map"></i>Mapa</a>
     <a class="menu__item" data-view="relatorios" href="#"><i data-i="chart"></i>Relatórios</a>
-    <a class="menu__item" data-view="acessos" href="#" id="menuAcessos" hidden><i data-i="users"></i>Acessos<span class="menu__badge" id="badgeAcessos" hidden>0</span></a>
+
+    <span class="menu__label">Pessoas</span>
+    <a class="menu__item" data-view="apoiadores" href="#"><i data-i="heart"></i>Apoiadores</a>
+
+    <span class="menu__label">Sistema</span>
+    <a class="menu__item" data-view="acessos" href="#" id="menuAcessos"><i data-i="users"></i>Equipe e acessos<span class="menu__badge" id="badgeAcessos" hidden>0</span></a>
     <a class="menu__item" data-view="config" href="#"><i data-i="gear"></i>Configurações</a>
   </nav>
 
@@ -1812,61 +2100,129 @@ body.is-locked{overflow:hidden}
         <button type="button" class="btn btn--primary" onclick="abrirImplantacao()">Começar</button>
       </article>
 
-      <div class="today">
-        <article class="banner banner--birthday">
-          <div class="banner__ico"><i data-i="cake"></i></div>
-          <div class="banner__body">
-            <h2>Aniversariantes de hoje</h2>
-            <p id="bannerBdayTexto">—</p>
-            <span class="chip chip--dark" id="bannerBdayChip" hidden></span>
-          </div>
-          <a href="#" class="banner__cta" data-go="aniversarios">Ver todos</a>
+      <div class="dash">
+
+        <!-- os quatro números do gabinete -->
+        <article class="dcard dcard--hero" style="grid-area:k1">
+          <header class="dcard__top">
+            <h2>Total de demandas</h2>
+            <button type="button" class="dcard__go" data-go="demandas" aria-label="Abrir a tela de demandas"><i data-i="external"></i></button>
+          </header>
+          <strong class="dcard__num" id="kpiDemandas">0</strong>
+          <em class="dcard__pe" id="kpiDemandasSub">registradas no gabinete</em>
         </article>
 
-        <article class="banner banner--events">
-          <div class="banner__ico"><i data-i="calendar"></i></div>
-          <div class="banner__body">
-            <h2>Eventos de hoje</h2>
-            <p id="bannerAgTexto">—</p>
-            <span class="chip chip--light" id="bannerAgChip" hidden></span>
-          </div>
-          <a href="#" class="banner__cta banner__cta--light" data-go="agenda">Ver agenda</a>
+        <article class="dcard" style="grid-area:k2">
+          <header class="dcard__top">
+            <h2>Total de apoiadores</h2>
+            <button type="button" class="dcard__go" data-go="apoiadores" aria-label="Abrir a tela de apoiadores"><i data-i="external"></i></button>
+          </header>
+          <strong class="dcard__num" id="kpiApoiadores">0</strong>
+          <em class="dcard__pe" id="kpiApoiadoresSub">na sua base de contatos</em>
         </article>
-      </div>
 
-      <div class="stats">
-        <article class="stat"><div class="stat__ico stat__ico--green"><i data-i="file"></i></div><div class="stat__info"><span>Total de demandas</span><strong id="kpiDemandas">0</strong></div><em class="stat__trend" id="kpiDemandasSub">registradas no gabinete</em></article>
-        <article class="stat"><div class="stat__ico stat__ico--gold"><i data-i="heart"></i></div><div class="stat__info"><span>Total de apoiadores</span><strong id="kpiApoiadores">0</strong></div><em class="stat__trend" id="kpiApoiadoresSub">na sua base de contatos</em></article>
-        <article class="stat"><div class="stat__ico stat__ico--blue"><i data-i="target"></i></div><div class="stat__info"><span>Projetos ativos</span><strong id="kpiProjetos">0</strong></div><em class="stat__trend" id="kpiProjetosSub">no funil do mandato</em></article>
-        <article class="stat"><div class="stat__ico stat__ico--green"><i data-i="users"></i></div><div class="stat__info"><span>Assessores</span><strong id="kpiAssessores">0</strong></div><em class="stat__trend">equipe do gabinete</em></article>
-      </div>
+        <article class="dcard" style="grid-area:k3">
+          <header class="dcard__top">
+            <h2>Entregas em andamento</h2>
+            <button type="button" class="dcard__go" data-go="projetos" aria-label="Abrir a gestão de demandas"><i data-i="external"></i></button>
+          </header>
+          <strong class="dcard__num" id="kpiProjetos">0</strong>
+          <em class="dcard__pe" id="kpiProjetosSub">no funil do mandato</em>
+        </article>
 
-      <div class="cols">
-        <div class="panel">
-          <header class="panel__head">
-            <div><h3>Demandas recentes</h3><p>Solicitações que chegaram ao gabinete</p></div>
-            <a href="#" class="btn-text" data-go="demandas">Ver todas</a>
+        <article class="dcard" style="grid-area:k4">
+          <header class="dcard__top">
+            <h2>Equipe do gabinete</h2>
+            <button type="button" class="dcard__go" data-go="acessos" aria-label="Abrir equipe e acessos"><i data-i="external"></i></button>
+          </header>
+          <strong class="dcard__num" id="kpiAssessores">0</strong>
+          <em class="dcard__pe" id="kpiAssessoresSub">pessoas com acesso</em>
+        </article>
+
+        <!-- o que chegou nos últimos sete dias -->
+        <section class="dcard dcard--chart" style="grid-area:gr" aria-labelledby="dashSemanaH">
+          <header class="dcard__top">
+            <div>
+              <h2 id="dashSemanaH">Movimento da semana</h2>
+              <p class="dcard__sub">Demandas que chegaram ao gabinete por dia</p>
+            </div>
+            <span class="dcard__selo" id="dashSemanaTotal"></span>
+          </header>
+          <ol class="barras" id="dashBarras"></ol>
+        </section>
+
+        <!-- hoje: aniversários e agenda -->
+        <section class="dcard dcard--hoje" style="grid-area:hj" aria-label="Hoje">
+          <header class="dcard__top"><h2>Hoje</h2></header>
+          <div class="hoje__item">
+            <span class="hoje__ico hoje__ico--gold"><i data-i="cake"></i></span>
+            <div class="hoje__txt">
+              <b>Aniversariantes</b>
+              <p id="bannerBdayTexto">—</p>
+            </div>
+            <a href="#" class="btn btn--ghost btn--sm" data-go="aniversarios">Ver</a>
+          </div>
+          <div class="hoje__item">
+            <span class="hoje__ico hoje__ico--green"><i data-i="calendar"></i></span>
+            <div class="hoje__txt">
+              <b>Compromissos</b>
+              <p id="bannerAgTexto">—</p>
+            </div>
+            <a href="#" class="btn btn--ghost btn--sm" data-go="agenda">Ver</a>
+          </div>
+          <span class="chip chip--dark" id="bannerBdayChip" hidden></span>
+          <span class="chip chip--light" id="bannerAgChip" hidden></span>
+        </section>
+
+        <!-- demandas recentes -->
+        <section class="dcard" style="grid-area:dm" aria-labelledby="dashRecentesH">
+          <header class="dcard__top">
+            <div>
+              <h2 id="dashRecentesH">Demandas recentes</h2>
+              <p class="dcard__sub">Solicitações que chegaram ao gabinete</p>
+            </div>
+            <a href="#" class="btn btn--ghost btn--sm" data-go="demandas">Ver todas</a>
           </header>
           <ul class="demands" id="dashDemandas"></ul>
-        </div>
+        </section>
 
-        <div class="panel">
-          <header class="panel__head"><div><h3>Próximos compromissos</h3><p>Sua agenda a seguir</p></div></header>
+        <!-- andamento do atendimento -->
+        <section class="dcard dcard--rosca" style="grid-area:st" aria-labelledby="dashStatusH">
+          <header class="dcard__top">
+            <div>
+              <h2 id="dashStatusH">Andamento</h2>
+              <p class="dcard__sub">Situação das demandas do gabinete</p>
+            </div>
+          </header>
+          <div class="rosca" id="dashRosca"></div>
+          <ul class="rosca__legenda" id="dashRoscaLegenda"></ul>
+        </section>
+
+        <!-- próximos compromissos -->
+        <section class="dcard" style="grid-area:ag" aria-labelledby="dashAgendaH">
+          <header class="dcard__top">
+            <div>
+              <h2 id="dashAgendaH">Próximos compromissos</h2>
+              <p class="dcard__sub">Sua agenda a seguir</p>
+            </div>
+          </header>
           <ul class="agenda" id="dashAgenda"></ul>
-          <a href="#" class="btn-block" data-go="agenda">Ver agenda completa</a>
-        </div>
-      </div>
+          <a href="#" class="btn btn--primary dcard__rodape" data-go="agenda"><i data-i="calendar"></i>Ver agenda completa</a>
+        </section>
 
-      <div class="quick">
-        <h3>Ações rápidas</h3>
-        <div class="quick__grid">
-          <a href="#" class="qa" data-action="nova-demanda"><span class="qa__ico qa__ico--green"><i data-i="plus"></i></span>Nova demanda</a>
-          <a href="#" class="qa" data-action="novo-apoiador"><span class="qa__ico qa__ico--gold"><i data-i="heart"></i></span>Cadastrar apoiador</a>
-          <a href="#" class="qa" data-action="novo-evento"><span class="qa__ico qa__ico--blue"><i data-i="calendar"></i></span>Agendar evento</a>
-          <a href="#" class="qa" data-go="assessores"><span class="qa__ico qa__ico--green"><i data-i="users"></i></span>Gerenciar assessores</a>
-          <a href="#" class="qa" data-go="aniversarios"><span class="qa__ico qa__ico--gold"><i data-i="cake"></i></span>Ver aniversários</a>
-          <a href="#" class="qa" data-go="relatorios"><span class="qa__ico qa__ico--blue"><i data-i="chart"></i></span>Gerar relatório</a>
-        </div>
+        <!-- ações rápidas -->
+        <section class="dcard" style="grid-area:aq" aria-labelledby="dashAcoesH">
+          <header class="dcard__top"><h2 id="dashAcoesH">Ações rápidas</h2></header>
+          <div class="quick__grid">
+            <a href="#" class="qa" data-action="nova-demanda"><span class="qa__ico qa__ico--green"><i data-i="plus"></i></span>Nova demanda</a>
+            <a href="#" class="qa" data-action="novo-apoiador"><span class="qa__ico qa__ico--gold"><i data-i="heart"></i></span>Cadastrar apoiador</a>
+            <a href="#" class="qa" data-action="novo-evento"><span class="qa__ico qa__ico--blue"><i data-i="calendar"></i></span>Agendar evento</a>
+            <a href="#" class="qa" data-go="acessos"><span class="qa__ico qa__ico--green"><i data-i="users"></i></span>Equipe do gabinete</a>
+            <a href="#" class="qa" data-go="aniversarios"><span class="qa__ico qa__ico--gold"><i data-i="cake"></i></span>Ver aniversários</a>
+            <a href="#" class="qa" data-go="relatorios"><span class="qa__ico qa__ico--blue"><i data-i="chart"></i></span>Gerar relatório</a>
+          </div>
+        </section>
+
       </div>
     </section>
 
@@ -1999,17 +2355,6 @@ body.is-locked{overflow:hidden}
     </section>
 
     <!-- ============ ASSESSORES ============ -->
-    <section class="view" id="view-assessores">
-      <div class="toolbar">
-        <div class="toolbar__filters">
-          <label class="search"><i data-i="search"></i><input type="text" id="fAssessorBusca" placeholder="Buscar assessor por nome ou função…"></label>
-        </div>
-        <button class="btn btn--primary" data-action="novo-assessor"><i data-i="plus"></i>Cadastrar assessor</button>
-      </div>
-      <div class="card-grid" id="gridAssessores"></div>
-      <div class="empty" id="emptyAssessores" hidden><i data-i="users"></i><p>Nenhum assessor encontrado.</p></div>
-    </section>
-
     <!-- ============ PROJETOS (CRM) ============ -->
     <section class="view" id="view-projetos">
       <div class="stats" id="projKpis"></div>
@@ -2020,7 +2365,7 @@ body.is-locked{overflow:hidden}
             <button type="button" data-pvista="quadro" class="active">Quadro</button>
             <button type="button" data-pvista="lista">Lista</button>
           </div>
-          <label class="search"><i data-i="search"></i><input type="text" id="fProjBusca" placeholder="Buscar projeto, bairro, parceiro…"></label>
+          <label class="search"><i data-i="search"></i><input type="text" id="fProjBusca" placeholder="Buscar entrega, bairro, parceiro…"></label>
           <select class="select" id="fProjResp"><option value="">Todos os responsáveis</option></select>
           <select class="select" id="fProjPrio">
             <option value="">Todas as prioridades</option>
@@ -2037,7 +2382,7 @@ body.is-locked{overflow:hidden}
           <button class="btn-text" id="fProjLimpar" hidden>Limpar filtros</button>
           <span class="mat-count" id="projCount"></span>
         </div>
-        <button class="btn btn--primary" data-action="novo-projeto"><i data-i="plus"></i>Novo projeto</button>
+        <button class="btn btn--primary" data-action="novo-projeto"><i data-i="plus"></i>Nova entrega</button>
       </div>
 
       <p class="kanban-dica" id="projDica"><i data-i="target"></i>Arraste um cartão de uma etapa para a outra. No celular, toque no cartão e mude a etapa pela ficha. Role o quadro para o lado para ver todas as etapas.</p>
@@ -2046,18 +2391,22 @@ body.is-locked{overflow:hidden}
       <div class="panel panel--flush" id="projLista" hidden>
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>Projeto</th><th>Etapa</th><th>Responsável</th><th>Prazo</th><th>Progresso</th><th>Prioridade</th><th></th></tr></thead>
+            <thead><tr><th>Entrega</th><th>Etapa</th><th>Responsável</th><th>Prazo</th><th>Progresso</th><th>Prioridade</th><th></th></tr></thead>
             <tbody id="tbProjetos"></tbody>
           </table>
         </div>
       </div>
-      <div class="empty" id="emptyProjetos" hidden><i data-i="target"></i><p>Nenhum projeto encontrado com esses filtros.</p></div>
+      <div class="empty" id="emptyProjetos" hidden><i data-i="target"></i><p>Nenhuma entrega encontrada com esses filtros.</p></div>
     </section>
 
     <!-- ============ PROJETOS DE LEI ============ -->
     <section class="view" id="view-projetos-lei">
       <div class="toolbar">
-        <div class="toolbar__filters"><h3 class="toolbar__title">Produção legislativa na Câmara</h3></div>
+        <div class="toolbar__filters">
+          <h3 class="toolbar__title">Produção legislativa na Câmara</h3>
+          <small class="base-aviso" id="avisoMaterias"></small>
+        </div>
+        <button class="btn btn--ghost" id="btAtualizarMaterias"><i data-i="refresh"></i>Atualizar base</button>
         <a class="btn btn--primary" id="camaraLink" href="#" target="_blank" rel="noopener"><i data-i="scale"></i>Ver todas no portal da Câmara</a>
       </div>
       <div class="stats" id="leisKpis"></div>
@@ -2283,7 +2632,7 @@ body.is-locked{overflow:hidden}
           <header class="panel__head"><div><h3>Dados do sistema</h3><p>Guarde uma cópia, ou comece do zero</p></div></header>
           <div class="cfg-actions">
             <button class="cfg-action" data-action="export"><span class="cfg-action__ico cfg-action__ico--green"><i data-i="file"></i></span><span><strong>Exportar dados</strong><small>Baixe um arquivo .json com todo o conteúdo do gabinete</small></span></button>
-            <button class="cfg-action cfg-action--danger" data-action="reset"><span class="cfg-action__ico cfg-action__ico--red"><i data-i="trash"></i></span><span><strong>Apagar os dados do gabinete</strong><small>Demandas, apoiadores, agenda, equipe e projetos. Não tem como desfazer</small></span></button>
+            <button class="cfg-action cfg-action--danger" data-action="reset"><span class="cfg-action__ico cfg-action__ico--red"><i data-i="trash"></i></span><span><strong>Apagar os dados do gabinete</strong><small>Demandas, apoiadores, agenda, equipe e entregas. Não tem como desfazer</small></span></button>
           </div>
         </div>
       </div>
@@ -2291,6 +2640,13 @@ body.is-locked{overflow:hidden}
 
     <!-- ============ INTELIGÊNCIA LEGISLATIVA ============ -->
     <section class="view" id="view-legis">
+      <div class="toolbar toolbar--base">
+        <div class="toolbar__filters">
+          <h3 class="toolbar__title">Acervo da Câmara</h3>
+          <small class="base-aviso" id="avisoNormas"></small>
+        </div>
+        <button class="btn btn--ghost" id="btAtualizarNormas"><i data-i="refresh"></i>Atualizar base</button>
+      </div>
       <div class="seg" id="legSeg">
         <button class="active" data-leg="detector">Essa ideia já existe?</button>
         <button data-leg="sugestoes">Ideias de outras cidades</button>
@@ -2397,6 +2753,19 @@ body.is-locked{overflow:hidden}
         <p class="acessos__ajuda">
           Quem se cadastrar <strong>sem</strong> o código abre um gabinete novo, vazio — não entra no seu.
         </p>
+      </div>
+      <div class="panel panel--equipe">
+        <header class="panel__head">
+          <div><h3>Equipe do gabinete</h3><p>Quem trabalha com você, com função e contato</p></div>
+          <button class="btn btn--primary" data-action="novo-assessor"><i data-i="plus"></i>Cadastrar assessor</button>
+        </header>
+        <div class="toolbar toolbar--sub">
+          <div class="toolbar__filters">
+            <label class="search"><i data-i="search"></i><input type="text" id="fAssessorBusca" placeholder="Buscar assessor por nome ou função…"></label>
+          </div>
+        </div>
+        <div class="card-grid" id="gridAssessores"></div>
+        <div class="empty" id="emptyAssessores" hidden><i data-i="users"></i><p>Nenhum assessor cadastrado ainda.</p></div>
       </div>
     </section>
 
@@ -2649,10 +3018,10 @@ body.is-locked{overflow:hidden}
 <!-- ===== MODAL: NOVO PROJETO ===== -->
 <div class="modal" id="modal-projeto">
   <div class="modal__box">
-    <header class="modal__head"><h3>Novo projeto</h3><button class="modal__x" data-close><i data-i="close"></i></button></header>
+    <header class="modal__head"><h3>Nova entrega</h3><button class="modal__x" data-close><i data-i="close"></i></button></header>
     <form class="form" id="formProjeto">
-      <label class="field field--full">Nome do projeto<input name="titulo" required placeholder="Ex.: Revitalização da praça do Cruzeiro"></label>
-      <label class="field field--full">O que é<textarea name="resumo" rows="2" placeholder="Em uma frase: o que este projeto entrega para o bairro"></textarea></label>
+      <label class="field field--full">Nome da entrega<input name="titulo" required placeholder="Ex.: Revitalização da praça do Cruzeiro"></label>
+      <label class="field field--full">O que é<textarea name="resumo" rows="2" placeholder="Em uma frase: o que esta entrega leva para o bairro"></textarea></label>
       <label class="field">Etapa de agora<select name="etapa">
         <option value="ideia" selected>Ideia</option>
         <option value="articulacao">Articulação</option>
@@ -2665,13 +3034,13 @@ body.is-locked{overflow:hidden}
         <option value="media" selected>Média</option>
         <option value="baixa">Baixa</option>
       </select></label>
-      <label class="field">Responsável no gabinete<input name="resp" list="assessoresList" placeholder="Quem toca o projeto" autocomplete="off"><datalist id="assessoresList"></datalist></label>
+      <label class="field">Responsável no gabinete<input name="resp" list="assessoresList" placeholder="Quem toca a entrega" autocomplete="off"><datalist id="assessoresList"></datalist></label>
       <label class="field">Bairro atendido<input name="bairro" list="bairrosList" placeholder="Digite ou escolha o bairro" autocomplete="off"></label>
       <label class="field">Órgão ou parceiro<input name="parceiro" placeholder="Ex.: Secretaria de Obras"></label>
       <label class="field">Contato<input name="contato" placeholder="(34) 00000-0000"></label>
       <label class="field field--full">Prazo combinado<input name="prazo" type="date"></label>
       <p class="field-hint field--full">Depois é só arrastar o cartão de uma etapa para a outra no quadro — e anotar cada conversa no histórico da ficha.</p>
-      <div class="form__actions"><button type="button" class="btn btn--ghost" data-close>Cancelar</button><button type="submit" class="btn btn--primary">Salvar projeto</button></div>
+      <div class="form__actions"><button type="button" class="btn btn--ghost" data-close>Cancelar</button><button type="submit" class="btn btn--primary">Salvar entrega</button></div>
     </form>
   </div>
 </div>
@@ -2679,7 +3048,7 @@ body.is-locked{overflow:hidden}
 <!-- ===== MODAL: FICHA DO PROJETO (CRM) ===== -->
 <div class="modal" id="modal-projeto-det">
   <div class="modal__box modal__box--wide">
-    <header class="modal__head"><h3>Ficha do projeto</h3><button class="modal__x" data-close><i data-i="close"></i></button></header>
+    <header class="modal__head"><h3>Ficha da entrega</h3><button class="modal__x" data-close><i data-i="close"></i></button></header>
     <div class="det">
       <h4 class="det__titulo" id="pjTitulo"></h4>
       <div class="det__tags" id="pjTags"></div>
@@ -2697,7 +3066,7 @@ body.is-locked{overflow:hidden}
         <div class="det__field"><label>Prioridade</label><select class="select" id="pjPrio">
           <option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option>
         </select></div>
-        <div class="det__field"><label>Responsável</label><input class="select" id="pjResp" list="assessoresList" autocomplete="off" placeholder="Quem toca o projeto"></div>
+        <div class="det__field"><label>Responsável</label><input class="select" id="pjResp" list="assessoresList" autocomplete="off" placeholder="Quem toca a entrega"></div>
         <div class="det__field"><label>Prazo</label><input class="select" id="pjPrazoIn" type="date"></div>
         <div class="det__field det__field--full"><label>Progresso — <b id="pjProgTxt">0%</b></label>
           <input class="range" id="pjProg" type="range" min="0" max="100" step="5"></div>
@@ -2902,7 +3271,10 @@ let NORMAS=null, IDF=null, INDICE=null, prontoLegis=false;
 
 function montarAcervo(){
   if(prontoLegis) return;
-  NORMAS = NORMAS_RAW.map((l,i)=>({
+  /* O arquivo normas.js é o chão; o que o botão "Atualizar base" baixou
+     depois vem por cima, do localStorage (ver script.js). */
+  const CRU = NORMAS_RAW.concat(typeof normasSalvasComoLinhas === 'function' ? normasSalvasComoLinhas() : []);
+  NORMAS = CRU.map((l,i)=>({
     i, numero:l[0], ano:l[1], tipo:NORMA_TIPOS[l[2]], id:l[3],
     ementa:l[4], indexacao:l[5]||'',
     link:SAPL_NORMA+l[3]
@@ -3168,9 +3540,17 @@ function irParaAbaLegis(aba){
 }
 
 function renderLegis(){
+  montarAcervo();
   const t=document.getElementById('legTotal');
-  if(t) t.textContent=NORMAS_RAW.length.toLocaleString('pt-BR');
+  if(t) t.textContent=(NORMAS?NORMAS.length:NORMAS_RAW.length).toLocaleString('pt-BR');
   renderTemasAtalho();
+}
+
+/* Depois de baixar normas novas, o índice de busca precisa ser refeito:
+   ele é construído uma vez só, e não conhece quem chegou agora. */
+function recarregarAcervo(){
+  prontoLegis=false;
+  montarAcervo();
 }
 
 /* --- Eventos --- */
@@ -3349,6 +3729,7 @@ const DB_KEY = 'mandato-ze-luiz';
 const FILA_KEY = DB_KEY + ':pendentes';
 const CONTAS_KEY = DB_KEY + ':contas';   // modo local: quem tem acesso neste navegador
 const SESSAO_KEY = DB_KEY + ':sessao';   // modo local: quem está logado agora
+const TENTATIVAS_KEY = DB_KEY + ':tentativas'; // erros de senha, para travar a porta
 
 let sb       = null;   // cliente do Supabase
 let usuario  = null;   // quem está logado
@@ -3682,7 +4063,7 @@ function redesenharTudo(){
   const visivel = id => document.getElementById(id)?.classList.contains('is-visible');
   if(visivel('view-demandas'))     renderDemandas();
   if(visivel('view-apoiadores'))   renderApoiadores();
-  if(visivel('view-assessores'))   renderAssessores();
+  if(visivel('view-acessos'))      renderAssessores();
   if(visivel('view-projetos'))     renderProjetos();
   if(visivel('view-agenda'))       renderAgenda();
   if(visivel('view-aniversarios')) renderAniversarios();
@@ -3714,7 +4095,12 @@ function renderAcessos(){
   if(!box) return;
   const menu  = document.getElementById('menuAcessos');
   const badge = document.getElementById('badgeAcessos');
-  if(menu) menu.hidden = !ehAdmin();
+  /* O item do menu vale para todo mundo: é lá que mora a equipe do
+     gabinete agora. Quem NÃO é o vereador vê a equipe, mas não a lista
+     de quem entra no sistema — essa continua só do admin. */
+  if(menu) menu.hidden = false;
+  const painelAcessos = box.closest('.panel');
+  if(painelAcessos) painelAcessos.hidden = !ehAdmin();
   if(!ONLINE){ if(badge) badge.hidden = true; renderAcessosLocais(box); return; }
 
   const pendentes = membros.filter(m => !m.aprovado).length;
@@ -3801,6 +4187,119 @@ function mostrarVencido(g){
 function brDeIsoSimples(iso){
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
   return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+
+/* ===== TRAVA CONTRA TENTATIVA EM SÉRIE =============================
+   Dez senhas erradas e a porta de entrada fecha por dez minutos. A
+   contagem fica neste navegador (localStorage) e é guardada de dois
+   jeitos ao mesmo tempo: por e-mail e por aparelho — assim não dá para
+   escapar da trava trocando o e-mail a cada tentativa.
+
+   Os dez erros valem dentro de uma janela de dez minutos: quem erra
+   uma vez hoje e outra na semana que vem começa a contagem de novo.
+   Entrar certo zera tudo.
+
+   Isto é a tranca da tela, não a do servidor: no modo online o Supabase
+   tem o próprio limite por IP, e esta trava é a camada que o usuário vê.
+   ================================================================== */
+const MAX_TENTATIVAS = 10;                 // erros tolerados
+const BLOQUEIO_MS    = 10 * 60 * 1000;     // 10 minutos de porta fechada
+
+function lerTentativas(){
+  try{
+    const o = JSON.parse(localStorage.getItem(TENTATIVAS_KEY) || '{}');
+    return (o && typeof o === 'object') ? o : {};
+  }catch(e){ return {}; }
+}
+function gravarTentativas(o){
+  try{ localStorage.setItem(TENTATIVAS_KEY, JSON.stringify(o)); }catch(e){}
+}
+/* as duas gavetas onde o mesmo erro é anotado */
+function chavesTrava(email){
+  const e = String(email || '').trim().toLowerCase();
+  return e ? ['@aparelho', 'email:' + e] : ['@aparelho'];
+}
+/* quanto falta do bloqueio, em milissegundos (0 = porta aberta).
+   Bloqueio vencido é apagado aqui mesmo, e com ele a contagem. */
+function bloqueioRestante(email){
+  const tudo = lerTentativas();
+  const agora = Date.now();
+  let resta = 0, mudou = false;
+  for(const k of chavesTrava(email)){
+    const r = tudo[k];
+    if(!r) continue;
+    if(r.bloqueadoAte > agora) resta = Math.max(resta, r.bloqueadoAte - agora);
+    else if(r.bloqueadoAte){ delete tudo[k]; mudou = true; }
+  }
+  if(mudou) gravarTentativas(tudo);
+  return resta;
+}
+/* anota mais um erro. Devolve a frase a mostrar na tela. */
+function registrarFalhaLogin(email, motivo){
+  const tudo  = lerTentativas();
+  const agora = Date.now();
+  let faltam = MAX_TENTATIVAS;
+  for(const k of chavesTrava(email)){
+    const r = tudo[k] || { erros: 0, bloqueadoAte: 0, ultimo: 0 };
+    if(r.ultimo && (agora - r.ultimo) > BLOQUEIO_MS) r.erros = 0;   // janela venceu
+    r.erros  = (r.erros || 0) + 1;
+    r.ultimo = agora;
+    if(r.erros >= MAX_TENTATIVAS) r.bloqueadoAte = agora + BLOQUEIO_MS;
+    tudo[k] = r;
+    faltam = Math.min(faltam, MAX_TENTATIVAS - r.erros);
+  }
+  gravarTentativas(tudo);
+  const resta = bloqueioRestante(email);
+  if(resta) return textoBloqueio(resta);
+  if(faltam <= 3) return (motivo || 'E-mail ou senha incorretos.')
+    + ` Falta${faltam === 1 ? '' : 'm'} ${faltam} tentativa${faltam === 1 ? '' : 's'}`
+    + ' antes de a entrada ficar bloqueada por 10 minutos.';
+  return motivo || '';
+}
+/* entrou certo: a contagem morre */
+function limparFalhasLogin(email){
+  const tudo = lerTentativas();
+  let mudou = false;
+  for(const k of chavesTrava(email)) if(tudo[k]){ delete tudo[k]; mudou = true; }
+  if(mudou) gravarTentativas(tudo);
+  pararTrava();
+}
+function textoBloqueio(ms){
+  const seg = Math.max(1, Math.ceil(ms / 1000));
+  const min = Math.floor(seg / 60), s = seg % 60;
+  const quanto = min > 0
+    ? (min + ' min' + (s ? ' e ' + s + 's' : ''))
+    : (s + 's');
+  return 'Muitas tentativas com senha errada. Por segurança, a entrada ficou '
+       + 'bloqueada neste navegador. Tente de novo em ' + quanto + '.';
+}
+/* fecha a porta: botão desligado e o tempo que falta correndo na tela */
+let travaTimer = null;
+function pararTrava(){
+  if(travaTimer){ clearInterval(travaTimer); travaTimer = null; }
+}
+function travarPorta(email){
+  const btn = document.getElementById('gateBtn');
+  const rotulo = (abaLogin === 'criar') ? 'Criar minha conta' : 'Entrar';
+  pararTrava();
+  const passo = () => {
+    const resta = bloqueioRestante(email);
+    if(resta <= 0){
+      pararTrava();
+      if(btn){ btn.disabled = false; btn.textContent = rotulo; }
+      erroLogin('O bloqueio terminou. Você já pode tentar entrar de novo.');
+      return;
+    }
+    if(btn){ btn.disabled = true; btn.textContent = rotulo; }
+    erroLogin(textoBloqueio(resta));
+  };
+  travaTimer = setInterval(passo, 1000);
+  setTimeout(passo, 0);     // depois que o submit soltar o botão
+}
+/* ao abrir a porta de entrada: se o bloqueio deste aparelho ainda corre,
+   já mostra o tempo em vez de deixar a pessoa digitar em vão */
+function conferirTravaNaAbertura(){
+  if(bloqueioRestante('')) travarPorta('');
 }
 
 function erroLogin(msg){
@@ -3944,8 +4443,23 @@ function ligarFormLogin(){
           return;
         }
       } else {
+        /* porta trancada por tentativas em série: nem chega ao servidor */
+        const trava = bloqueioRestante(email);
+        if(trava){ travarPorta(email); return; }
         const { error } = await sb.auth.signInWithPassword({ email, password: senha });
-        if(error) throw error;
+        if(error){
+          /* só senha/e-mail errados contam para a trava; queda de internet
+             ou e-mail não confirmado não é tentativa de adivinhar senha */
+          const m = (error.message || '').toLowerCase();
+          if(m.includes('invalid login') || m.includes('invalid credentials')){
+            erroLogin(registrarFalhaLogin(email, traduzErro(error.message)));
+            if(bloqueioRestante(email)) travarPorta(email);
+          } else {
+            erroLogin(traduzErro(error.message));
+          }
+          return;
+        }
+        limparFalhasLogin(email);
       }
     }catch(err){
       erroLogin(traduzErro(err.message));
@@ -4033,6 +4547,7 @@ function portaLocal(){
   ligarFormLocal();
   mostrarPasso('gateForm');
   erroLogin('');
+  conferirTravaNaAbertura();
 
   const primeira = !lerContas().length;
   abrirAba(primeira ? 'criar' : 'entrar');
@@ -4173,13 +4688,20 @@ function ligarFormLocal(){
           ? `Acesso do Vereador criado. Olá, ${primeiroNome(nome)}!`
           : `Conta criada. Olá, ${primeiroNome(nome)}!`);
       } else {
+        const trava = bloqueioRestante(email);
+        if(trava){ travarPorta(email); return; }
         const conta = contas.find(c => c.email === email);
         const confere = conta && (await embaralhar(senha, conta.sal)) === conta.senha;
         if(!confere){
-          erroLogin(contas.length ? 'E-mail ou senha incorretos.'
-                                  : 'Ainda não existe acesso neste navegador. Crie o primeiro em "Criar conta".');
+          if(!contas.length){
+            erroLogin('Ainda não existe acesso neste navegador. Crie o primeiro em "Criar conta".');
+            return;
+          }
+          erroLogin(registrarFalhaLogin(email, 'E-mail ou senha incorretos.'));
+          if(bloqueioRestante(email)) travarPorta(email);
           return;
         }
+        limparFalhasLogin(email);
         entrarNoAppLocal(conta);
         toast(`Olá de novo, ${primeiroNome(conta.nome)}!`);
       }
@@ -4191,6 +4713,10 @@ function ligarFormLocal(){
   /* Sem servidor não há e-mail de recuperação: o jeito é recomeçar o
      acesso. Os dados do gabinete NÃO são apagados nisso. */
   document.getElementById('gateEsqueci').addEventListener('click', () => {
+    /* enquanto a porta está trancada, nem o "recomeçar" vale: senão a
+       trava seria contornada apagando os acessos e criando outro. */
+    const trava = bloqueioRestante('');
+    if(trava){ pedidoRecomeco = false; travarPorta(''); return; }
     if(!lerContas().length){
       erroLogin('Ainda não existe acesso criado neste navegador. Use "Criar conta".');
       return;
@@ -4259,6 +4785,7 @@ async function iniciarSistema(boot){
       jaEntrou = false;
       mostrarPasso('gateForm');
       if(avisoGoogle){ erroLogin(avisoGoogle); avisoGoogle = ''; }
+      else conferirTravaNaAbertura();
       return;
     }
 
@@ -4454,6 +4981,7 @@ const P = {
   search:'M11 11m-8 0a8 8 0 1 0 16 0 8 8 0 1 0-16 0M21 21l-4.3-4.3',
   close:'M18 6 6 18M6 6l12 12',
   phone:'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.4-1.2a2 2 0 0 1 2.1-.5c.9.4 1.8.6 2.7.7a2 2 0 0 1 1.6 2z',
+  refresh:'M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6',
   trash:'M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6',
   external:'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3',
   'chevron-left':'M15 18l-6-6 6-6',
@@ -4596,6 +5124,10 @@ function renderDash(){
   document.getElementById('kpiProjetosSub').textContent = entreguesPj
     ? `${entreguesPj} já entregue(s)` : 'no funil do mandato';
   document.getElementById('kpiAssessores').textContent = assessores.length;
+  const subAss = document.getElementById('kpiAssessoresSub');
+  if(subAss) subAss.textContent = assessores.length === 1 ? 'pessoa na equipe' : 'pessoas na equipe';
+  renderSemana();
+  renderRosca();
 
   const dd = document.getElementById('dashDemandas');
   dd.innerHTML = demandas.slice(0,4).map(d=>{
@@ -5171,7 +5703,7 @@ function renderProjetos(){
   const atrasados=ativos.filter(p=>{const n=diasPrazo(p.prazo); return n!==null && n<0;}).length;
   const semanaQueVem=ativos.filter(p=>{const n=diasPrazo(p.prazo); return n!==null && n>=0 && n<=15;}).length;
   document.getElementById('projKpis').innerHTML=[
-    ['target','blue','Projetos no funil',projetos.length,`${ETAPAS.length} etapas acompanhadas`],
+    ['target','blue','Entregas no funil',projetos.length,`${ETAPAS.length} etapas acompanhadas`],
     ['file','green','Em andamento',ativos.length,`${semanaQueVem} com prazo nos próximos 15 dias`],
     ['users','green','Entregues',entregues, entregues?'Material pronto para prestação de contas':'Nenhum ainda'],
     ['bell','gold','Fora do prazo',atrasados, atrasados?'Precisam de uma cobrança':'Tudo em dia 👍']
@@ -5187,7 +5719,7 @@ function renderProjetos(){
        document.getElementById('fProjPrio').value||document.getElementById('fProjPrazo').value);
   document.getElementById('fProjLimpar').hidden=!filtrando;
   document.getElementById('projCount').textContent=filtrando
-    ? `${list.length} de ${projetos.length} projetos` : `${projetos.length} projetos`;
+    ? `${list.length} de ${projetos.length} entregas` : `${projetos.length} entregas`;
 
   document.getElementById('projDica').hidden  = projVista!=='quadro';
   document.getElementById('projBoard').hidden = projVista!=='quadro';
@@ -5320,7 +5852,7 @@ function salvarProjeto(){
   p.prazo=document.getElementById('pjPrazoIn').value;
   p.prog=+document.getElementById('pjProg').value;
   if(p.etapa==='entregue') p.prog=100;
-  salvar('projetos',p); renderProjetos(); renderDash(); closeModal(); toast('Projeto atualizado!');
+  salvar('projetos',p); renderProjetos(); renderDash(); closeModal(); toast('Entrega atualizada!');
 }
 function avancarProjeto(){
   const p=projetos.find(x=>x.id===pjId); if(!p) return;
@@ -5340,13 +5872,13 @@ function addHistProjeto(){
 function pedirExcluirProjeto(id){
   const p=projetos.find(x=>x.id===id); if(!p) return;
   perguntar({
-    titulo:'Excluir projeto', icone:'target',
+    titulo:'Excluir entrega', icone:'target',
     texto:`"${p.titulo}" sai do funil, junto com todo o histórico de contatos. Esta ação não pode ser desfeita.`,
-    botao:'Excluir projeto',
+    botao:'Excluir entrega',
     acao:()=>{
       const i=projetos.findIndex(x=>x.id===id); if(i<0) return;
       projetos.splice(i,1); apagar('projetos',id); closeModal(); renderProjetos(); renderDash();
-      toast('Projeto excluído.');
+      toast('Entrega excluída.');
     }
   });
 }
@@ -5924,11 +6456,11 @@ const TITLES={
   demandas:['Demandas','Solicitações da população'],
   apoiadores:['Apoiadores','Sua base de contatos'],
   agenda:['Agenda','Compromissos do mandato'],
-  assessores:['Assessores','Equipe do gabinete'], projetos:['Projetos','Do pedido que chegou até a obra entregue'],
+  assessores:['Assessores','Equipe do gabinete'], projetos:['Gestão de demandas','Do pedido que chegou até a obra entregue'],
   'projetos-lei':['Projetos de Lei','Propostas legislativas'],
   mapa:['Mapa de demandas','Distribuição por bairro'], relatorios:['Relatórios','Indicadores do mandato'],
   aniversarios:['Aniversários','Não deixe ninguém passar batido'], config:['Configurações','Dados do gabinete e do sistema'],
-  acessos:['Acessos','Quem pode entrar no sistema'],
+  acessos:['Equipe e acessos','A equipe do gabinete e quem entra no sistema'],
   legis:['Inteligência Legislativa','13.634 normas de Patos de Minas ao seu alcance']
 };
 /* ===== PEDAÇOS PESADOS, CARREGADOS SÓ QUANDO PRECISA ====================
@@ -5968,10 +6500,14 @@ function carregarPacote(nome){
 const PACOTE_DA_TELA = { mapa:'mapa', legis:'legis' };
 
 function go(view){
+  /* A equipe do gabinete mora dentro de "Equipe e acessos" desde que as
+     duas telas viraram uma só. Links antigos e #assessores continuam
+     funcionando: caem na tela nova. */
+  if(view==='assessores') view='acessos';
   /* Sem acervo legislativo não há o que mostrar nestas duas telas, e
      mostrar a produção de outro gabinete seria pior do que nada. */
   if((view==='projetos-lei' || view==='legis') && !temAcervo()) view='config';
-  const known=['dashboard','demandas','apoiadores','agenda','assessores','projetos','projetos-lei','mapa','relatorios','aniversarios','config','acessos','legis'];
+  const known=['dashboard','demandas','apoiadores','agenda','projetos','projetos-lei','mapa','relatorios','aniversarios','config','acessos','legis'];
   const target=known.includes(view)?view:'soon';
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('is-visible'));
   document.getElementById('view-'+target).classList.add('is-visible');
@@ -5982,8 +6518,9 @@ function go(view){
   document.querySelector('.menu__item.is-active')?.classList.remove('is-active');
   document.querySelector(`.menu__item[data-view="${view}"]`)?.classList.add('is-active');
   const R={demandas:renderDemandas,apoiadores:renderApoiadores,agenda:renderAgenda,
-    assessores:renderAssessores,projetos:renderProjetos,'projetos-lei':renderLeis,mapa:renderMapa,relatorios:renderRelatorios,
-    aniversarios:renderAniversarios,config:fillPerfil,acessos:renderAcessos,legis:renderLegis};
+    projetos:renderProjetos,'projetos-lei':renderLeis,mapa:renderMapa,relatorios:renderRelatorios,
+    aniversarios:renderAniversarios,config:fillPerfil,legis:renderLegis,
+    acessos:()=>{ renderAcessos(); renderAssessores(); }};
   const render = R[view];
   const pacote = PACOTE_DA_TELA[view];
   if(render){
@@ -6068,7 +6605,7 @@ async function restaurarDados(){
   if(!ONLINE){
     perguntar({
       titulo:'Apagar os dados deste navegador',
-      texto:'Demandas, apoiadores, agenda, equipe e projetos cadastrados aqui serão apagados. Não tem como desfazer. Exporte um backup antes, se quiser guardar.',
+      texto:'Demandas, apoiadores, agenda, equipe e entregas cadastradas aqui serão apagados. Não tem como desfazer. Exporte um backup antes, se quiser guardar.',
       botao:'Apagar tudo',
       acao:()=>{ localStorage.removeItem(DB_KEY); location.reload(); }
     });
@@ -6077,7 +6614,7 @@ async function restaurarDados(){
   if(!ehAdmin()){ toast('Só o Vereador pode apagar os dados do gabinete.'); return; }
   perguntar({
     titulo:'Apagar os dados do gabinete',
-    texto:`Isto apaga ${demandas.length} demandas, ${apoiadores.length} apoiadores, a agenda, a equipe e os projetos — no banco, para todo mundo do gabinete. Não tem como desfazer.`,
+    texto:`Isto apaga ${demandas.length} demandas, ${apoiadores.length} apoiadores, a agenda, a equipe e as entregas — no banco, para todo mundo do gabinete. Não tem como desfazer.`,
     botao:'Continuar',
     acao:()=>perguntar({
       titulo:'Tem certeza?',
@@ -6513,10 +7050,10 @@ document.getElementById('formProjeto').addEventListener('submit',e=>{
     resp:(f.get('resp')||'').trim(), bairro:(f.get('bairro')||'').trim(),
     parceiro:(f.get('parceiro')||'').trim(), contato:(f.get('contato')||'').trim(),
     prazo:f.get('prazo')||'', historico:[]};
-  registrarHist(pj, 'Projeto criado no funil, na etapa '+ETAPA[etapa].t+'.');
+  registrarHist(pj, 'Entrega criada no funil, na etapa '+ETAPA[etapa].t+'.');
   projetos.unshift(pj);
   salvar('projetos',pj); e.target.reset(); closeModal(); renderProjetos(); renderDash();
-  toast('Projeto cadastrado no funil!');
+  toast('Entrega cadastrada no funil!');
 });
 
 /* ===== RELÓGIO ===== */
@@ -7245,6 +7782,375 @@ document.getElementById('btnBuscarBairros').addEventListener('click',async e=>{
   renderBairrosConfig(); initBairrosDatalist(); mostrarCoordenada(); derrubarMapa();
   toast(n ? `${n} ${n===1?'bairro adicionado':'bairros adicionados'}.` : 'Nenhum bairro novo encontrado.');
 });
+
+/* ===== ATUALIZAR A BASE DA CÂMARA (SAPL) ============================
+   As duas telas de legislação nasceram de arquivos baixados uma vez por
+   um script em Python: normas.js (todas as normas do município) e
+   materias.js (a produção do parlamentar). Arquivo baixado envelhece —
+   e quem usa o sistema não vai rodar script nenhum.
+
+   A API do SAPL da Câmara aceita chamada direta do navegador (CORS
+   liberado), então o botão "Atualizar base" busca o que entrou depois
+   da última vez e guarda só a diferença no próprio navegador. O arquivo
+   grande continua sendo o chão; o localStorage guarda o que veio por
+   cima. Nada é reescrito, nada é apagado.
+
+   Por que só a diferença: a base de normas tem 2,2 MB e 13 mil itens.
+   Baixar tudo de novo a cada clique seria lento e inútil — as normas
+   antigas não mudam. A varredura vai da mais nova para a mais velha e
+   para assim que encontra uma que já temos.
+   ================================================================== */
+const SAPL_API        = BASE_SAPL + '/api/';
+const SAPL_PARLAMENTAR = 218;    // o vereador no portal (o mesmo do CAMARA_LINK)
+const SAPL_AUTOR_FALLBACK = 216; // a ficha de "autor" dele, se a busca falhar
+const NORMAS_NOVAS_KEY   = DB_KEY + ':normas-novas';
+const MATERIAS_NOVAS_KEY = DB_KEY + ':materias-novas';
+const ATUALIZADO_KEY     = DB_KEY + ':base-atualizada';
+const SAPL_TETO_PAGINAS  = 40;   // 100 itens por página: teto de segurança
+const SAPL_TETO_MATERIAS = 300;  // cada matéria custa 2 chamadas; não exagera
+
+async function saplGet(caminho, params){
+  const qs = new URLSearchParams(Object.assign({format:'json'}, params || {}));
+  const r = await fetch(SAPL_API + caminho + '?' + qs.toString(), {headers:{Accept:'application/json'}});
+  if(!r.ok) throw new Error('O portal da Câmara respondeu ' + r.status);
+  return r.json();
+}
+function lerGuardado(chave){
+  try{ const a = JSON.parse(localStorage.getItem(chave) || '[]'); return Array.isArray(a) ? a : []; }
+  catch(e){ return []; }
+}
+function gravarGuardado(chave, lista){
+  try{ localStorage.setItem(chave, JSON.stringify(lista)); return true; }
+  catch(e){ return false; }   // navegador sem espaço: a atualização vale para esta sessão
+}
+function marcarAtualizacao(qual){
+  try{
+    const m = JSON.parse(localStorage.getItem(ATUALIZADO_KEY) || '{}');
+    m[qual] = new Date().toISOString();
+    localStorage.setItem(ATUALIZADO_KEY, JSON.stringify(m));
+  }catch(e){}
+}
+function quandoAtualizou(qual){
+  try{ return (JSON.parse(localStorage.getItem(ATUALIZADO_KEY) || '{}'))[qual] || ''; }
+  catch(e){ return ''; }
+}
+function dataHoraBr(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+
+/* ---------- NORMAS (Inteligência Legislativa) ---------- */
+
+/* O tipo vem embutido no rótulo: "Lei Ordinária nº 9239, de ..." */
+function tipoDaNorma(rotulo){
+  const s = String(rotulo || '');
+  return (s.split(' nº')[0].split(' n°')[0].split(' n ')[0].trim()) || 'Norma';
+}
+/* As novas ficam guardadas com o NOME do tipo, não com o número dele:
+   a lista de tipos pode crescer, e um índice guardado apontaria para o
+   tipo errado na próxima vez que o sistema abrisse. */
+function normasSalvasComoLinhas(){
+  if(typeof NORMA_TIPOS === 'undefined') return [];
+  return lerGuardado(NORMAS_NOVAS_KEY).map(n => {
+    let t = NORMA_TIPOS.indexOf(n.tipo);
+    if(t < 0){ NORMA_TIPOS.push(n.tipo); t = NORMA_TIPOS.length - 1; }
+    const linha = [n.numero, n.ano, t, n.id, n.ementa];
+    if(n.indexacao) linha.push(n.indexacao);
+    return linha;
+  });
+}
+async function buscarNormasNovas(aoAndar){
+  const guardadas = lerGuardado(NORMAS_NOVAS_KEY);
+  const idsBase   = (typeof NORMAS_RAW !== 'undefined') ? NORMAS_RAW.map(l => l[3]) : [];
+  const maiorId   = Math.max(0, ...idsBase, ...guardadas.map(n => n.id));
+  const novas = [];
+  for(let pagina = 1; pagina <= SAPL_TETO_PAGINAS; pagina++){
+    const d = await saplGet('norma/normajuridica/', {page_size:100, page:pagina, o:'-id'});
+    let chegouNoConhecido = false;
+    for(const r of (d.results || [])){
+      if(r.id <= maiorId){ chegouNoConhecido = true; break; }
+      novas.push({
+        id: r.id,
+        numero: Number(r.numero) || 0,
+        ano: Number(r.ano) || 0,
+        tipo: tipoDaNorma(r.__str__),
+        ementa: String(r.ementa || '').trim(),
+        indexacao: String(r.indexacao || '').trim()
+      });
+    }
+    if(aoAndar) aoAndar(novas.length);
+    if(chegouNoConhecido || !d.pagination?.links?.next) break;
+  }
+  if(novas.length){
+    gravarGuardado(NORMAS_NOVAS_KEY, guardadas.concat(novas));
+    if(typeof recarregarAcervo === 'function') recarregarAcervo();
+  }
+  marcarAtualizacao('normas');
+  return novas.length;
+}
+
+/* ---------- MATÉRIAS (Projetos de Lei) ---------- */
+
+async function autorDoParlamentar(){
+  try{
+    const d = await saplGet('base/autor/', {object_id:SAPL_PARLAMENTAR, tipo:1, page_size:5});
+    const a = (d.results || []).find(x => Number(x.object_id) === SAPL_PARLAMENTAR);
+    if(a) return a.id;
+  }catch(e){}
+  return SAPL_AUTOR_FALLBACK;
+}
+/* "Indicação nº 502 de 2026 | Aprovado em Turno Único | 27/11/2026" */
+function statusDaTramitacao(tr){
+  const partes = String(tr?.__str__ || '').split('|');
+  return (partes[1] || '').trim();
+}
+function situacaoPeloStatus(status){
+  const s = (status || '').toLowerCase();
+  if(/transformad/.test(s))               return 'lei';
+  if(/arquivad|retirad|rejeitad/.test(s)) return 'arquivado';
+  if(/aprovad|entregue|promulgad/.test(s))return 'aprovado';
+  return 'tramite';
+}
+async function buscarMateriasNovas(aoAndar){
+  if(typeof MATERIAS === 'undefined') return 0;
+  const tipos = await saplGet('materia/tipomaterialegislativa/', {page_size:100});
+  const sigla = {};
+  (tipos.results || []).forEach(t => { sigla[t.id] = t.sigla; });
+
+  const autor  = await autorDoParlamentar();
+  const jaTem  = new Set(MATERIAS.map(m => String(m.id)));
+  const faltam = [];
+  for(let pagina = 1; pagina <= 20; pagina++){
+    const d = await saplGet('materia/autoria/', {autor, page_size:100, page:pagina, o:'-id'});
+    for(const a of (d.results || [])){
+      if(!jaTem.has(String(a.materia))) faltam.push({id:a.materia, papel:a.primeiro_autor ? 'autor' : 'coautor'});
+    }
+    if(!d.pagination?.links?.next) break;
+  }
+  if(aoAndar) aoAndar(0, faltam.length);
+
+  const novas = [];
+  for(const p of faltam.slice(0, SAPL_TETO_MATERIAS)){
+    try{
+      const m  = await saplGet('materia/materialegislativa/' + p.id + '/', {});
+      const tr = await saplGet('materia/tramitacao/', {materia:p.id, o:'-id', page_size:1});
+      const status = statusDaTramitacao((tr.results || [])[0]);
+      novas.push({
+        id: String(p.id), sigla: sigla[m.tipo] || '—',
+        num: String(m.numero || ''), ano: Number(m.ano) || 0,
+        ementa: String(m.ementa || '').trim(),
+        status, sit: situacaoPeloStatus(status),
+        data: m.data_apresentacao || '', papel: p.papel
+      });
+    }catch(e){ /* uma matéria que falhou não derruba a atualização inteira */ }
+    if(aoAndar) aoAndar(novas.length, Math.min(faltam.length, SAPL_TETO_MATERIAS));
+  }
+  if(novas.length){
+    gravarGuardado(MATERIAS_NOVAS_KEY, lerGuardado(MATERIAS_NOVAS_KEY).concat(novas));
+    novas.sort((a,b) => String(b.data).localeCompare(String(a.data)));
+    MATERIAS.unshift(...novas);
+  }
+  marcarAtualizacao('materias');
+  return novas.length;
+}
+
+/* As matérias baixadas em sessões passadas entram na lista assim que o
+   sistema abre — antes de qualquer tela de legislação ser desenhada. */
+(function aplicarMateriasSalvas(){
+  if(typeof MATERIAS === 'undefined') return;
+  const salvas = lerGuardado(MATERIAS_NOVAS_KEY);
+  if(!salvas.length) return;
+  const tem = new Set(MATERIAS.map(m => String(m.id)));
+  const add = salvas.filter(m => !tem.has(String(m.id)));
+  add.sort((a,b) => String(b.data).localeCompare(String(a.data)));
+  MATERIAS.unshift(...add);
+})();
+
+/* ---------- o botão, igual nas duas telas ---------- */
+function ligarBotaoAtualizar(idBotao, idAviso, qual, buscar, redesenhar){
+  const btn = document.getElementById(idBotao);
+  if(!btn) return;
+  const aviso = document.getElementById(idAviso);
+  const contar = () => {
+    if(!aviso) return;
+    const quando = quandoAtualizou(qual);
+    aviso.textContent = quando ? 'Base atualizada em ' + dataHoraBr(quando)
+                               : 'Base ainda não foi atualizada neste navegador';
+  };
+  contar();
+  btn.addEventListener('click', async () => {
+    if(btn.disabled) return;
+    const rotulo = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i data-i="refresh"></i>Buscando…';
+    paintIcons(btn);
+    if(aviso) aviso.textContent = 'Falando com o portal da Câmara…';
+    try{
+      const quantas = await buscar((feito, total) => {
+        if(!aviso) return;
+        aviso.textContent = total
+          ? `Baixando ${feito} de ${total}…`
+          : (feito ? `${feito} encontradas até agora…` : 'Procurando novidades…');
+      });
+      if(redesenhar) redesenhar();
+      contar();
+      toast(quantas
+        ? (quantas === 1 ? '1 novidade baixada da Câmara.' : `${quantas} novidades baixadas da Câmara.`)
+        : 'A base já estava em dia — nada novo na Câmara.');
+    }catch(err){
+      if(aviso) aviso.textContent = 'Não deu para atualizar agora.';
+      toast(/fetch|network|failed/i.test(String(err && err.message))
+        ? 'Sem conexão com o portal da Câmara. Tente de novo mais tarde.'
+        : 'O portal da Câmara não respondeu como esperado. Tente mais tarde.');
+    }finally{
+      btn.disabled = false;
+      btn.innerHTML = rotulo;
+      paintIcons(btn);
+    }
+  });
+}
+
+ligarBotaoAtualizar('btAtualizarNormas', 'avisoNormas', 'normas',
+  buscarNormasNovas, () => { if(typeof renderLegis === 'function') renderLegis(); });
+ligarBotaoAtualizar('btAtualizarMaterias', 'avisoMaterias', 'materias',
+  buscarMateriasNovas, () => { if(typeof renderLeis === 'function') renderLeis(); });
+
+/* ===== DASHBOARD: GRÁFICO DA SEMANA E ROSCA DE ANDAMENTO ============
+   Os dois desenhos saem das demandas que já estão na memória — nenhuma
+   consulta nova, nenhuma biblioteca. O gráfico conta por dia; a rosca
+   divide o total entre os três status que o sistema usa.
+   ================================================================== */
+const DIAS_CURTOS = ['dom','seg','ter','qua','qui','sex','sáb'];
+
+/* A data da demanda é "dd/mm/aaaa hh:mm". Só o dia interessa aqui. */
+function diaDaDemanda(d){ return isoDeBr(String(d && d.data || '')); }
+
+function renderSemana(){
+  const box = document.getElementById('dashBarras');
+  if(!box) return;
+  /* sete colunas: de seis dias atrás até hoje */
+  const dias = [];
+  for(let i = 6; i >= 0; i--){
+    const iso = hojeISO(-i);
+    dias.push({iso, n:0, hoje:i === 0, rot:DIAS_CURTOS[new Date(iso+'T00:00:00').getDay()]});
+  }
+  const porDia = {};
+  demandas.forEach(d => { const k = diaDaDemanda(d); if(k) porDia[k] = (porDia[k]||0) + 1; });
+  dias.forEach(d => { d.n = porDia[d.iso] || 0; });
+
+  const maior = Math.max(1, ...dias.map(d => d.n));
+  const total = dias.reduce((a,d) => a + d.n, 0);
+  box.innerHTML = dias.map((d,i) => {
+    /* altura mínima de 6% para o dia vazio não sumir da régua */
+    const alt = d.n ? Math.max(8, Math.round(d.n / maior * 100)) : 6;
+    const classe = 'barra' + (d.hoje ? ' barra--hoje' : '') + (d.n ? '' : ' barra--vazia');
+    const quando = new Date(d.iso+'T00:00:00').toLocaleDateString('pt-BR');
+    return `<li class="${classe}">
+      <span class="barra__tubo" style="height:100%" title="${quando}: ${d.n} demanda${d.n===1?'':'s'}">
+        <span class="barra__fill" style="height:${alt}%;animation-delay:${i*60}ms"></span>
+      </span>
+      <span class="barra__n">${d.n}</span>
+      <span class="barra__d">${d.rot}</span>
+    </li>`;
+  }).join('');
+
+  const selo = document.getElementById('dashSemanaTotal');
+  if(selo) selo.textContent = total
+    ? `${total} nos últimos 7 dias`
+    : 'nada nos últimos 7 dias';
+}
+
+function renderRosca(){
+  const box = document.getElementById('dashRosca');
+  const leg = document.getElementById('dashRoscaLegenda');
+  if(!box || !leg) return;
+  const fatias = [
+    {k:'concluida', t:'Concluídas',    cor:'#0aa347'},
+    {k:'andamento', t:'Em andamento',  cor:'#0B2E6B'},
+    {k:'pendente',  t:'Pendentes',     cor:'#e8b53a'}
+  ];
+  fatias.forEach(f => { f.n = demandas.filter(d => d.status === f.k).length; });
+  const total = fatias.reduce((a,f) => a + f.n, 0);
+  const pct   = total ? Math.round(fatias[0].n / total * 100) : 0;
+
+  /* Uma rosca desenhada num círculo só: cada fatia é um traço com o
+     comprimento da sua parte (pathLength=100) e o deslocamento do que
+     já veio antes. Sem biblioteca, sem canvas. */
+  let andado = 0;
+  const arcos = total ? fatias.filter(f => f.n).map(f => {
+    const parte = f.n / total * 100;
+    const arco = `<circle class="rosca__fatia" cx="60" cy="60" r="48" fill="none"
+      stroke="${f.cor}" stroke-width="16" stroke-linecap="butt" pathLength="100"
+      stroke-dasharray="${parte.toFixed(2)} ${(100-parte).toFixed(2)}"
+      stroke-dashoffset="${(-andado).toFixed(2)}" transform="rotate(-90 60 60)"></circle>`;
+    andado += parte;
+    return arco;
+  }).join('') : '';
+
+  box.innerHTML = `
+    <svg viewBox="0 0 120 120" role="img" aria-label="${total} demandas, ${pct}% concluídas">
+      <circle cx="60" cy="60" r="48" fill="none" stroke="var(--bg)" stroke-width="16"></circle>
+      ${arcos}
+    </svg>
+    <span class="rosca__centro"><strong>${pct}%</strong><span>concluídas</span></span>`;
+
+  leg.innerHTML = fatias.map(f =>
+    `<li><i style="background:${f.cor}"></i>${f.t} <b>${f.n}</b></li>`).join('');
+}
+
+/* =====================================================================
+   A "ATRAÇÃO" DOS BOTÕES PRINCIPAIS
+
+   O botão principal escorrega um pouco na direção do ponteiro e volta
+   sozinho quando o mouse sai. É só isso que
+   este arquivo faz, escrevendo duas variáveis CSS (--mx e --my) que o
+   teste-botoes.css usa no transform.
+
+   Regras de bom senso embutidas:
+   - só no mouse (no celular o dedo já está em cima do botão);
+   - desligado para quem pediu menos animação no sistema operacional;
+   - escuta no documento inteiro, então vale para botão que nasce depois
+     (modal, cartão novo, tela trocada) sem precisar religar nada.
+
+   ===================================================================== */
+(function(){
+  const PUXAO = 0.25;                 // um quarto do caminho até o ponteiro
+  /* Teto do deslocamento. Sem ele, um botão largo (o "Entrar" da tela de
+     login tem 384px) escorregaria uns 46px para o lado — parece defeito,
+     não charme. Botão estreito nem chega perto deste limite. */
+  const TETO_X = 10, TETO_Y = 6;
+  const limita = (v, teto) => Math.max(-teto, Math.min(teto, v));
+  const raiz  = document.body;
+  if(!raiz) return;
+
+  const menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const temMouse       = window.matchMedia('(pointer: fine)');
+  let   alvo = null;
+
+  function solta(){
+    if(!alvo) return;
+    alvo.style.removeProperty('--mx');
+    alvo.style.removeProperty('--my');
+    alvo = null;
+  }
+
+  document.addEventListener('pointermove', ev => {
+    if(menosMovimento.matches || !temMouse.matches || ev.pointerType !== 'mouse') return;
+    const btn = ev.target.closest && ev.target.closest('.btn--primary');
+    if(btn !== alvo) solta();
+    if(!btn) return;
+    alvo = btn;
+    const r = btn.getBoundingClientRect();
+    btn.style.setProperty('--mx', limita((ev.clientX - r.left - r.width  / 2) * PUXAO, TETO_X).toFixed(1) + 'px');
+    btn.style.setProperty('--my', limita((ev.clientY - r.top  - r.height / 2) * PUXAO, TETO_Y).toFixed(1) + 'px');
+  }, { passive: true });
+
+  /* o ponteiro pode sair da janela, ou a tela trocar debaixo do mouse */
+  document.addEventListener('pointerleave', solta);
+  window.addEventListener('blur', solta);
+  document.addEventListener('click', solta);
+})();
 
 </script>
 
