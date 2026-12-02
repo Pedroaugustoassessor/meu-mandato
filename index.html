@@ -2132,7 +2132,7 @@ body.is-locked{overflow:hidden}
     <div><strong>—</strong><span>Gabinete</span></div>
     <a href="#" class="sidebar__logout" title="Sair"><i data-i="exit"></i></a>
   </div>
-  <div class="app-ver" id="appVer">Login e banco online · v23</div>
+  <div class="app-ver" id="appVer">Login e banco online · v24</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 
@@ -2549,6 +2549,7 @@ body.is-locked{overflow:hidden}
             <option value="concluida">Concluída</option>
           </select>
         </div>
+        <button class="btn btn--ghost" id="btMapaGoogle" title="Abre o mesmo lugar no Google Maps, numa aba nova"><i data-i="external"></i>Abrir no Google Maps</button>
         <button class="btn btn--primary mapa-fdem" data-action="nova-demanda"><i data-i="plus"></i>Nova demanda</button>
         <button class="btn btn--primary mapa-fapo" data-action="novo-apoiador"><i data-i="plus"></i>Cadastrar apoiador</button>
       </div>
@@ -6136,9 +6137,17 @@ function ensureMap(){
     mapaMap=L.map('mapaLeaflet',{scrollWheelZoom:false, minZoom:11, maxZoom:17, zoomControl:true});
     if(temImagem){
       const b=L.latLngBounds(MAPA_BASE.bounds);
+      /* Por baixo da imagem embutida vai o mapa de verdade. A imagem é
+         um retângulo recortado na cidade: em qualquer enquadramento que
+         não bata exatamente com ela sobrava uma faixa cinza na borda.
+         Com os azulejos atrás, a borda vira mapa. Só desce o que está à
+         vista, e se a internet falhar a imagem continua lá. */
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(mapaMap);
       L.imageOverlay(MAPA_BASE.img, MAPA_BASE.bounds, {attribution:'© OpenStreetMap'}).addTo(mapaMap);
       mapaMap.setMaxBounds(b.pad(0.45));   /* folga para o balão caber na tela */
-      mapaMap.fitBounds(b);
+      mapaBounds=b;
+      cobrirCaixa();
     } else {
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         {maxZoom:19, attribution:'© OpenStreetMap'}).addTo(mapaMap);
@@ -6272,7 +6281,9 @@ function renderMapaApoiadores(){
   document.getElementById('emptyMapa').hidden = loc.length>0;
   if(!ensureMap()) return;
   mapaLayer.clearLayers();
+  const pontos=[];
   agruparPontos(loc).forEach(g=>{
+    pontos.push(g.pos);
     const cor=corDoGrupo(g.itens,'tipo',['Liderança','Voluntário','Apoiador'],PIN_TIPO_APO,'amber');
     const titulo=g.bairro||'Sem bairro';
     const lids=g.itens.filter(a=>a.tipo==='Liderança').length;
@@ -6284,7 +6295,7 @@ function renderMapaApoiadores(){
       .bindTooltip(`<b>${escapaHtml(titulo)}</b><br>${g.itens.length} ${g.itens.length===1?'apoiador':'apoiadores'}`)
       .bindPopup(balao(g,titulo,resumo,linhas),POP_OPC);
   });
-  setTimeout(()=>mapaMap.invalidateSize(),120);
+  setTimeout(()=>enquadrarPontos(pontos),120);
 }
 /* A data virou "dd/mm/aaaa hh:mm", então o ano não está mais no fim
    do texto: pegamos o ano da própria data, não o último número. */
@@ -6316,7 +6327,9 @@ function renderMapaDemandas(){
   document.getElementById('emptyMapa').hidden = comCoord.length>0;
   if(!ensureMap()) return;
   mapaLayer.clearLayers();
+  const pontos=[];
   agruparPontos(comCoord).forEach(g=>{
+    pontos.push(g.pos);
     const cor=corDoGrupo(g.itens,'prioridade',['urgente','alta','media','baixa'],PIN_COR,'blue');
     const titulo=(g.exato && g.itens[0].endereco) ? g.itens[0].endereco : (g.bairro||'Sem bairro');
     const linhas=g.itens.map(d=>`<li><a href="#" onclick="abrirDoMapa('${d.id}');return false">${escapaHtml(d.titulo)}</a>`
@@ -6336,7 +6349,7 @@ function renderMapaDemandas(){
       .bindTooltip(`<b>${escapaHtml(titulo)}</b><br>${g.itens.length} ${g.itens.length===1?'demanda':'demandas'}`)
       .bindPopup(balao(g,titulo,resumo,linhas,rodape),POP_OPC);
   });
-  setTimeout(()=>mapaMap.invalidateSize(),120);
+  setTimeout(()=>enquadrarPontos(pontos),120);
 }
 function renderMapaIndicacoes(){
   const inds=MATERIAS.filter(m=>m.sigla==='IND');
@@ -6353,7 +6366,9 @@ function renderMapaIndicacoes(){
   document.getElementById('emptyMapa').hidden = loc.length>0;
   if(!ensureMap()) return;
   mapaLayer.clearLayers();
+  const pontos=[];
   agruparPontos(loc).forEach(g=>{
+    pontos.push(g.pos);
     const cor=corDoGrupo(g.itens,'sit',['tramite','lei','aprovado','arquivado'],PIN_SIT,'amber');
     const titulo=g.bairro||'Sem bairro';
     const ok=g.itens.filter(m=>m.sit==='lei'||m.sit==='aprovado').length;
@@ -6365,7 +6380,7 @@ function renderMapaIndicacoes(){
       .bindTooltip(`<b>${escapaHtml(titulo)}</b><br>${g.itens.length} ${g.itens.length===1?'indicação':'indicações'}`)
       .bindPopup(balao(g,titulo,resumo,linhas),POP_OPC);
   });
-  setTimeout(()=>mapaMap.invalidateSize(),120);
+  setTimeout(()=>enquadrarPontos(pontos),120);
 }
 function initBairrosDatalist(){
   const dl=document.getElementById('bairrosList');
@@ -8298,6 +8313,78 @@ document.addEventListener('click', ev => {
     renderMiniCal();
   }
 });
+
+/* ===== O MAPA PREENCHENDO A CAIXA ==================================
+   O mapa da cidade não é feito de milhares de "azulejos" baixados da
+   internet: é UMA imagem só (mapbase.js), recortada no retângulo de
+   Patos de Minas. Isso faz a tela abrir rápido e funcionar sem conexão,
+   mas o recorte é mais alto do que largo — e a caixa do mapa é mais
+   larga do que alta.
+
+   Antes, o sistema encaixava a imagem INTEIRA na caixa (fitBounds), e
+   sobravam duas faixas cinzas enormes dos lados. Agora ele faz o que um
+   fundo de tela faz: aumenta até a imagem COBRIR a caixa, centralizada.
+   Quem quiser ver as pontas é só arrastar — o limite de arrasto já
+   estava definido em setMaxBounds.
+   ================================================================== */
+let mapaBounds = null;
+
+function cobrirCaixa(){
+  if(!mapaMap || !mapaBounds) return;
+  mapaMap.invalidateSize();
+  /* getBoundsZoom(b, true): o menor zoom em que o retângulo COBRE a
+     caixa, em vez do maior em que ele cabe dentro dela. */
+  const z = mapaMap.getBoundsZoom(mapaBounds, true);
+  mapaMap.setView(mapaBounds.getCenter(), z, {animate:false});
+}
+
+/* Quando a janela muda de tamanho (ou o menu lateral some no celular),
+   a caixa muda de largura e a imagem precisa cobrir de novo. */
+let mapaRedimensiona = null;
+window.addEventListener('resize', () => {
+  if(!mapaMap) return;
+  clearTimeout(mapaRedimensiona);
+  mapaRedimensiona = setTimeout(() => {
+    if(mapaBounds) cobrirCaixa(); else mapaMap.invalidateSize();
+  }, 180);
+});
+
+/* ===== ABRIR O MESMO LUGAR NO GOOGLE MAPS ==========================
+   O balão de cada ponto já leva ao Google Maps, mas só depois de clicar
+   num ponto. Este botão abre o mapa inteiro, no mesmo lugar e no mesmo
+   zoom em que o gabinete está olhando — para quem quer o Street View, o
+   trânsito ou a rota do dia.
+   ================================================================== */
+document.getElementById('btMapaGoogle')?.addEventListener('click', () => {
+  const C = cidadeAtual();
+  let lat, lon, zoom = 13;
+  if(mapaMap){
+    const c = mapaMap.getCenter();
+    lat = c.lat; lon = c.lng; zoom = Math.round(mapaMap.getZoom());
+  }else if(C && C.lat != null){
+    lat = C.lat; lon = C.lon;
+  }
+  const url = (lat != null)
+    ? `https://www.google.com/maps/@${lat},${lon},${zoom}z`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([C.nome,C.uf].filter(Boolean).join(', '))}`;
+  window.open(url, '_blank', 'noopener');
+});
+
+/* Enquadra o mapa onde os pontos estão, em vez de mostrar o retângulo
+   inteiro da cidade. Com a cidade inteira na tela, a imagem (que é mais
+   alta que larga) deixava duas faixas cinzas enormes dos lados e os
+   alfinetes ficavam espremidos no meio. Agora a vista acompanha o
+   filtro: mudou o filtro, o mapa vai para onde o resultado está. */
+function enquadrarPontos(pontos){
+  if(!mapaMap) return;
+  mapaMap.invalidateSize();
+  if(!pontos || !pontos.length){ if(mapaBounds) cobrirCaixa(); return; }
+  if(pontos.length === 1){
+    mapaMap.setView(pontos[0], 15, {animate:false});
+    return;
+  }
+  mapaMap.fitBounds(L.latLngBounds(pontos), {padding:[36,36], maxZoom:16, animate:false});
+}
 
 </script>
 
