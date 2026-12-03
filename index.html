@@ -1862,6 +1862,32 @@ body.is-locked{overflow:hidden}
   .dcard--cal .minical__nav{width:100%;justify-content:space-between;margin-top:4px}
 }
 
+/* ===== APRESENTAR O PROJETO DE LEI ===== */
+.modal__box--larga{max-width:860px}
+.proj{display:grid;gap:16px}
+.proj__campos{display:grid;grid-template-columns:200px 1fr;gap:14px}
+.proj__campos .field--full{grid-column:1/-1}
+.proj__campos textarea{resize:vertical;min-height:70px;line-height:1.5}
+.proj__previa{max-height:320px;overflow:auto;background:#fbfcfb;border-radius:16px;padding:26px 30px;
+  box-shadow:inset 0 0 0 1px var(--line);font-family:Georgia,'Times New Roman',serif;font-size:14px;
+  line-height:1.6;color:var(--ink);text-align:justify}
+.proj__previa h4{font-family:'Sora';font-size:15px;text-align:center;margin:0 0 14px}
+.proj__previa .pv-ementa{margin:0 0 18px 38%;font-weight:700}
+.proj__previa p{margin:0 0 10px;text-indent:28px}
+.proj__previa .pv-centro{text-indent:0;text-align:center;margin-top:18px}
+.proj__previa .pv-just{text-align:center;font-weight:700;margin:20px 0 10px;text-indent:0;font-family:'Sora';font-size:14px}
+.proj__aviso{font-size:12.5px;color:var(--slate);background:#fdf8e8;border-radius:12px;padding:12px 14px;
+  box-shadow:inset 0 0 0 1px #f0e2b4}
+@media(max-width:700px){.proj__campos{grid-template-columns:1fr}}
+
+/* o convite para apresentar, no resultado do detector e nas sugestões */
+.apresentar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0 4px;padding:16px 18px;
+  border-radius:16px;background:#f1f8f3;box-shadow:inset 0 0 0 1px #d6ebdd}
+.apresentar__txt{flex:1;min-width:220px}
+.apresentar__txt strong{display:block;font-family:'Sora';font-size:14.5px}
+.apresentar__txt p{font-size:13px;color:var(--slate);margin-top:2px}
+.apresentar__txt small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+
 </style>
 
 
@@ -2132,7 +2158,7 @@ body.is-locked{overflow:hidden}
     <div><strong>—</strong><span>Gabinete</span></div>
     <a href="#" class="sidebar__logout" title="Sair"><i data-i="exit"></i></a>
   </div>
-  <div class="app-ver" id="appVer">Login e banco online · v24</div>
+  <div class="app-ver" id="appVer">Login e banco online · v25</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 
@@ -3038,6 +3064,31 @@ body.is-locked{overflow:hidden}
   </div>
 </div>
 
+<!-- ===== MODAL: APRESENTAR PROJETO DE LEI ===== -->
+<div class="modal" id="modal-projeto">
+  <div class="modal__box modal__box--larga">
+    <header class="modal__head"><h3>Apresentar o projeto</h3><button class="modal__x" data-close><i data-i="close"></i></button></header>
+    <div class="proj">
+      <div class="proj__campos">
+        <label class="field">Número do projeto <small>(opcional)</small><input id="projNumero" placeholder="deixe em branco para ____"></label>
+        <label class="field field--full">Ementa<textarea id="projEmenta" rows="3"></textarea></label>
+        <p class="field-hint field--full" id="projOrigem"></p>
+      </div>
+      <div class="proj__previa" id="projPrevia"></div>
+      <p class="proj__aviso">
+        <strong>Confira antes de protocolar.</strong> A ementa vem da lei de referência; o corpo
+        (objeto, regulamentação, despesas e vigência) é o modelo padrão de projeto de lei, montado
+        pelo sistema. Ajuste o que o seu município exigir — no Word o texto é todo editável.
+      </p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--ghost" data-close>Fechar</button>
+        <button type="button" class="btn btn--ghost" id="projWord"><i data-i="file"></i>Baixar em Word</button>
+        <button type="button" class="btn btn--primary" id="projPdf"><i data-i="file"></i>Baixar em PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ===== MODAL: DETALHES / EDITAR DEMANDA ===== -->
 <div class="modal" id="modal-detalhe">
   <div class="modal__box">
@@ -3535,6 +3586,23 @@ function cardNorma(r){
 }
 
 /* --- Detector: "essa ideia já existe?" --- */
+/* A ideia digitada veio de uma sugestão de outra cidade? Se vier, o
+   projeto já nasce com a lei de origem, os municípios que aprovaram e
+   o link — é o que transforma a triagem em documento pronto. */
+function sugestaoDaIdeia(ideia){
+  if(typeof SUGESTOES === 'undefined') return null;
+  const limpa = t => String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
+  const alvo = limpa(ideia);
+  if(alvo.length < 25) return null;
+  let achada = null;
+  SUGESTOES.some(s => {
+    const e = limpa(s.ementa);
+    if(e === alvo || e.startsWith(alvo) || alvo.startsWith(e.slice(0, Math.min(e.length, 80)))){ achada = s; return true; }
+    return false;
+  });
+  return achada;
+}
+
 function rodarDetector(ideia){
   const box=document.getElementById('legResultado');
   if(!ideia.trim()){ box.innerHTML=''; return; }
@@ -3549,6 +3617,7 @@ function rodarDetector(ideia){
           <strong>${v.titulo}</strong>
           <p>${v.texto}</p>
         </div>
+        ${convideApresentar(ideia)}
         ${r.length? `<h4 class="legis-sub">Normas mais próximas</h4>
           <div class="normas">${r.map(cardNorma).join('')}</div>`
         : '<p class="acessos__vazio">Nenhuma norma com termos em comum.</p>'}
@@ -3699,6 +3768,7 @@ function cardSugestao(s){
       <span class="sug__acoes">
         <a class="btn btn--ghost btn--sm" href="${s.link}" target="_blank" rel="noopener">Ver a lei <i data-i="external"></i></a>
         <button class="btn btn--ghost btn--sm" data-conferir="${esc(s.ementa).replace(/"/g,'&quot;')}">Conferir em Patos</button>
+        <button class="btn btn--primary btn--sm" data-apresentar="${SUGESTOES.indexOf(s)}">Apresentar o projeto</button>
       </span>
     </div>
   </div>`;
@@ -3759,6 +3829,26 @@ function prepararSugestoes(){
   });
   sugPronto=true;
   renderSugestoes();
+}
+
+/* O convite para transformar a ideia em projeto, embaixo do veredito. */
+function convideApresentar(ideia){
+  const s = sugestaoDaIdeia(ideia);
+  const ementa = esc(String(ideia).trim().replace(/\s+/g,' ')).replace(/"/g,'&quot;');
+  const origem = s
+    ? `<small>Base: <a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.tipo)} nº ${esc(String(s.numero))}/${s.ano} de ${esc(s.cidade)}/${esc(s.uf)}</a>`
+      + ` — já aprovada em ${s.nCidades} município${s.nCidades>1?'s':''}.</small>`
+    : '';
+  return `<div class="apresentar">
+    <div class="apresentar__txt">
+      <strong>Quer apresentar este projeto?</strong>
+      <p>O sistema monta a minuta com a sua cidade, o seu nome, o articulado e a justificativa. Você baixa em PDF ou Word e leva para protocolar.</p>
+      ${origem}
+    </div>
+    <button class="btn btn--primary" data-apresentar="${s ? SUGESTOES.indexOf(s) : ''}" data-ementa="${ementa}">
+      <i data-i="file"></i>Apresentar o projeto
+    </button>
+  </div>`;
 }
 
 var supabase=(function(e){function t(e,t){var n={};for(var r in e)Object.prototype.hasOwnProperty.call(e,r)&&t.indexOf(r)<0&&(n[r]=e[r]);if(e!=null&&typeof Object.getOwnPropertySymbols==`function`)for(var i=0,r=Object.getOwnPropertySymbols(e);i<r.length;i++)t.indexOf(r[i])<0&&Object.prototype.propertyIsEnumerable.call(e,r[i])&&(n[r[i]]=e[r[i]]);return n}function n(e,t,n,r){function i(e){return e instanceof n?e:new n(function(t){t(e)})}return new(n||=Promise)(function(n,a){function o(e){try{c(r.next(e))}catch(e){a(e)}}function s(e){try{c(r.throw(e))}catch(e){a(e)}}function c(e){e.done?n(e.value):i(e.value).then(o,s)}c((r=r.apply(e,t||[])).next())})}let r=e=>e?(...t)=>e(...t):(...e)=>fetch(...e);var i=class extends Error{constructor(e,t=`FunctionsError`,n){super(e),this.name=t,this.context=n}toJSON(){return{name:this.name,message:this.message,context:this.context}}},a=class extends i{constructor(e){super(`Failed to send a request to the Edge Function`,`FunctionsFetchError`,e)}},o=class extends i{constructor(e){super(`Relay Error invoking the Edge Function`,`FunctionsRelayError`,e)}},s=class extends i{constructor(e){super(`Edge Function returned a non-2xx status code`,`FunctionsHttpError`,e)}},c;(function(e){e.Any=`any`,e.ApNortheast1=`ap-northeast-1`,e.ApNortheast2=`ap-northeast-2`,e.ApSouth1=`ap-south-1`,e.ApSoutheast1=`ap-southeast-1`,e.ApSoutheast2=`ap-southeast-2`,e.CaCentral1=`ca-central-1`,e.EuCentral1=`eu-central-1`,e.EuWest1=`eu-west-1`,e.EuWest2=`eu-west-2`,e.EuWest3=`eu-west-3`,e.SaEast1=`sa-east-1`,e.UsEast1=`us-east-1`,e.UsWest1=`us-west-1`,e.UsWest2=`us-west-2`})(c||={});var l=class{constructor(e,{headers:t={},customFetch:n,region:i=c.Any}={}){this.url=e,this.headers=t,this.region=i,this.fetch=r(n)}setAuth(e){this.headers.Authorization=`Bearer ${e}`}invoke(e){return n(this,arguments,void 0,function*(e,t={}){var n;let r,i,c;try{let{headers:n,method:l,body:u,signal:d,timeout:f}=t,p={},{region:m}=t;m||=this.region;let h=new URL(`${this.url}/${e}`);m&&m!==`any`&&(p[`x-region`]=m,h.searchParams.set(`forceFunctionRegion`,m));let g,ee=!!n&&Object.keys(n).some(e=>e.toLowerCase()===`content-type`);u&&!ee?typeof Blob<`u`&&u instanceof Blob||u instanceof ArrayBuffer?(p[`Content-Type`]=`application/octet-stream`,g=u):typeof u==`string`?(p[`Content-Type`]=`text/plain`,g=u):typeof FormData<`u`&&u instanceof FormData?g=u:(p[`Content-Type`]=`application/json`,g=JSON.stringify(u)):g=u&&typeof u!=`string`&&!(typeof Blob<`u`&&u instanceof Blob)&&!(u instanceof ArrayBuffer)&&!(typeof FormData<`u`&&u instanceof FormData)?JSON.stringify(u):u;let te=d;f&&(i=new AbortController,r=setTimeout(()=>i.abort(),f),d?(te=i.signal,c=()=>i.abort(),d.addEventListener(`abort`,c)):te=i.signal);let _=yield this.fetch(h.toString(),{method:l||`POST`,headers:Object.assign(Object.assign(Object.assign({},p),this.headers),n),body:g,signal:te}).catch(e=>{throw new a(e)}),ne=_.headers.get(`x-relay-error`);if(ne&&ne===`true`)throw new o(_);if(!_.ok)throw new s(_);let v=(_.headers.get(`Content-Type`)??`text/plain`).split(`;`)[0].trim().toLowerCase(),re;return re=v===`application/json`?yield _.json():v===`application/octet-stream`||v===`application/pdf`?yield _.blob():v===`text/event-stream`?_:v===`multipart/form-data`?yield _.formData():yield _.text(),{data:re,error:null,response:_}}catch(e){return{data:null,error:e,response:e instanceof s||e instanceof o?e.context:void 0}}finally{r&&clearTimeout(r),c&&((n=t.signal)==null||n.removeEventListener(`abort`,c))}})}};let u=e=>Math.min(1e3*2**e,3e4),d=[520,503],f=[`GET`,`HEAD`,`OPTIONS`];var p=class extends Error{constructor(e){super(e.message),this.name=`PostgrestError`,this.details=e.details,this.hint=e.hint,this.code=e.code}toJSON(){return{name:this.name,message:this.message,details:this.details,hint:this.hint,code:this.code}}};function m(e,t){return new Promise(n=>{if(t?.aborted){n();return}let r=setTimeout(()=>{t?.removeEventListener(`abort`,i),n()},e);function i(){clearTimeout(r),n()}t?.addEventListener(`abort`,i)})}function h(e,t,n,r){return!(!r||n>=3||!f.includes(e)||!d.includes(t))}var g=class{constructor(e){this.shouldThrowOnError=!1,this.retryEnabled=!0,this.method=e.method,this.url=e.url,this.headers=new Headers(e.headers),this.schema=e.schema,this.body=e.body,this.shouldThrowOnError=e.shouldThrowOnError??!1,this.signal=e.signal,this.isMaybeSingle=e.isMaybeSingle??!1,this.shouldStripNulls=e.shouldStripNulls??!1,this.urlLengthLimit=e.urlLengthLimit??8e3,this.retryEnabled=e.retry??!0,e.fetch?this.fetch=e.fetch:this.fetch=fetch}throwOnError(){return this.shouldThrowOnError=!0,this}stripNulls(){if(this.headers.get(`Accept`)===`text/csv`)throw Error(`stripNulls() cannot be used with csv()`);return this.shouldStripNulls=!0,this}setHeader(e,t){return this.headers=new Headers(this.headers),this.headers.set(e,t),this}retry(e){return this.retryEnabled=e,this}then(e,t){var n=this;if(this.schema===void 0||([`GET`,`HEAD`].includes(this.method)?this.headers.set(`Accept-Profile`,this.schema):this.headers.set(`Content-Profile`,this.schema)),this.method!==`GET`&&this.method!==`HEAD`&&this.headers.set(`Content-Type`,`application/json`),this.shouldStripNulls){let e=this.headers.get(`Accept`);e===`application/vnd.pgrst.object+json`?this.headers.set(`Accept`,`application/vnd.pgrst.object+json;nulls=stripped`):(!e||e===`application/json`)&&this.headers.set(`Accept`,`application/vnd.pgrst.array+json;nulls=stripped`)}let r=this.fetch,i=(async()=>{let e=0;for(;;){let t={};n.headers.forEach((e,n)=>{t[n]=e}),e>0&&(t[`X-Retry-Count`]=String(e));let i;try{i=await r(n.url.toString(),{method:n.method,headers:t,body:JSON.stringify(n.body,(e,t)=>typeof t==`bigint`?t.toString():t),signal:n.signal})}catch(t){if(t?.name===`AbortError`||t?.code===`ABORT_ERR`||!f.includes(n.method))throw t;if(n.retryEnabled&&e<3){let t=u(e);e++,await m(t,n.signal);continue}throw t}if(h(n.method,i.status,e,n.retryEnabled)){let t=i.headers?.get(`Retry-After`)??null,r=t===null?u(e):Math.max(0,parseInt(t,10)||0)*1e3;await i.text(),e++,await m(r,n.signal);continue}return await n.processResponse(i)}})();return this.shouldThrowOnError||(i=i.catch(e=>{let t=``,n=``,r=``,i=e?.cause;if(i){let n=i?.message??``,r=i?.code??``;t=`${e?.name??`FetchError`}: ${e?.message}`,t+=`\n\nCaused by: ${i?.name??`Error`}: ${n}`,r&&(t+=` (${r})`),i?.stack&&(t+=`\n${i.stack}`)}else t=e?.stack??``;let a=this.url.toString().length;return e?.name===`AbortError`||e?.code===`ABORT_ERR`?(r=``,n=`Request was aborted (timeout or manual cancellation)`,a>this.urlLengthLimit&&(n+=`. Note: Your request URL is ${a} characters, which may exceed server limits. If selecting many fields, consider using views. If filtering with large arrays (e.g., .in('id', [many IDs])), consider using an RPC function to pass values server-side.`)):(i?.name===`HeadersOverflowError`||i?.code===`UND_ERR_HEADERS_OVERFLOW`)&&(r=``,n=`HTTP headers exceeded server limits (typically 16KB)`,a>this.urlLengthLimit&&(n+=`. Your request URL is ${a} characters. If selecting many fields, consider using views. If filtering with large arrays (e.g., .in('id', [200+ IDs])), consider using an RPC function instead.`)),{success:!1,error:{message:`${e?.name??`FetchError`}: ${e?.message}`,details:t,hint:n,code:r},data:null,count:null,status:0,statusText:``}})),i.then(e,t)}async processResponse(e){var t=this;let n=null,r=null,i=null,a=e.status,o=e.statusText;if(e.ok){if(t.method!==`HEAD`){let i=await e.text();if(i!==``)if(t.headers.get(`Accept`)===`text/csv`)r=i;else if(t.headers.get(`Accept`)&&t.headers.get(`Accept`)?.includes(`application/vnd.pgrst.plan+text`))r=i;else try{r=JSON.parse(i)}catch{if(n={message:i},r=null,t.shouldThrowOnError)throw new p({message:i,details:``,hint:``,code:``})}}let s=t.headers.get(`Prefer`)?.match(/count=(exact|planned|estimated)/),c=e.headers.get(`content-range`)?.split(`/`);s&&c&&c.length>1&&(i=parseInt(c[1])),t.isMaybeSingle&&Array.isArray(r)&&(r.length>1?(n={code:`PGRST116`,details:`Results contain ${r.length} rows, application/vnd.pgrst.object+json requires 1 row`,hint:null,message:`JSON object requested, multiple (or no) rows returned`},r=null,i=null,a=406,o=`Not Acceptable`):r=r.length===1?r[0]:null)}else{let i=await e.text();try{n=JSON.parse(i),Array.isArray(n)&&e.status===404&&(r=[],n=null,a=200,o=`OK`)}catch{e.status===404&&i===``?(a=204,o=`No Content`):n={message:i}}if(n&&t.shouldThrowOnError)throw new p(n)}return{success:n===null,error:n,data:r,count:i,status:a,statusText:o}}returns(){return this}overrideTypes(){return this}},ee=class extends g{throwOnError(){return super.throwOnError()}select(e){let t=!1,n=(e??`*`).split(``).map(e=>/\s/.test(e)&&!t?``:(e===`"`&&(t=!t),e)).join(``);return this.url.searchParams.set(`select`,n),this.headers.append(`Prefer`,`return=representation`),this}order(e,{ascending:t=!0,nullsFirst:n,foreignTable:r,referencedTable:i=r}={}){let a=i?`${i}.order`:`order`,o=this.url.searchParams.get(a);return this.url.searchParams.set(a,`${o?`${o},`:``}${e}.${t?`asc`:`desc`}${n===void 0?``:n?`.nullsfirst`:`.nullslast`}`),this}limit(e,{foreignTable:t,referencedTable:n=t}={}){let r=n===void 0?`limit`:`${n}.limit`;return this.url.searchParams.set(r,`${e}`),this}range(e,t,{foreignTable:n,referencedTable:r=n}={}){let i=r===void 0?`offset`:`${r}.offset`,a=r===void 0?`limit`:`${r}.limit`;return this.url.searchParams.set(i,`${e}`),this.url.searchParams.set(a,`${t-e+1}`),this}abortSignal(e){return this.signal=e,this}single(){return this.headers.set(`Accept`,`application/vnd.pgrst.object+json`),this}maybeSingle(){return this.isMaybeSingle=!0,this}csv(){return this.headers.set(`Accept`,`text/csv`),this}geojson(){return this.headers.set(`Accept`,`application/geo+json`),this}explain({analyze:e=!1,verbose:t=!1,settings:n=!1,buffers:r=!1,wal:i=!1,format:a=`text`}={}){let o=[e?`analyze`:null,t?`verbose`:null,n?`settings`:null,r?`buffers`:null,i?`wal`:null].filter(Boolean).join(`|`),s=this.headers.get(`Accept`)??`application/json`;return this.headers.set(`Accept`,`application/vnd.pgrst.plan+${a}; for="${s}"; options=${o};`),this}rollback(){return this.headers.append(`Prefer`,`tx=rollback`),this}returns(){return this}maxAffected(e){return this.headers.append(`Prefer`,`handling=strict`),this.headers.append(`Prefer`,`max-affected=${e}`),this}};let te=RegExp(`[,()]`);var _=class extends ee{throwOnError(){return super.throwOnError()}eq(e,t){return this.url.searchParams.append(e,`eq.${t}`),this}neq(e,t){return this.url.searchParams.append(e,`neq.${t}`),this}gt(e,t){return this.url.searchParams.append(e,`gt.${t}`),this}gte(e,t){return this.url.searchParams.append(e,`gte.${t}`),this}lt(e,t){return this.url.searchParams.append(e,`lt.${t}`),this}lte(e,t){return this.url.searchParams.append(e,`lte.${t}`),this}like(e,t){return this.url.searchParams.append(e,`like.${t}`),this}likeAllOf(e,t){return this.url.searchParams.append(e,`like(all).{${t.join(`,`)}}`),this}likeAnyOf(e,t){return this.url.searchParams.append(e,`like(any).{${t.join(`,`)}}`),this}ilike(e,t){return this.url.searchParams.append(e,`ilike.${t}`),this}ilikeAllOf(e,t){return this.url.searchParams.append(e,`ilike(all).{${t.join(`,`)}}`),this}ilikeAnyOf(e,t){return this.url.searchParams.append(e,`ilike(any).{${t.join(`,`)}}`),this}regexMatch(e,t){return this.url.searchParams.append(e,`match.${t}`),this}regexIMatch(e,t){return this.url.searchParams.append(e,`imatch.${t}`),this}is(e,t){return this.url.searchParams.append(e,`is.${t}`),this}isDistinct(e,t){return this.url.searchParams.append(e,`isdistinct.${t}`),this}in(e,t){let n=Array.from(new Set(t)).map(e=>typeof e==`string`&&te.test(e)?`"${e}"`:`${e}`).join(`,`);return this.url.searchParams.append(e,`in.(${n})`),this}notIn(e,t){let n=Array.from(new Set(t)).map(e=>typeof e==`string`&&te.test(e)?`"${e}"`:`${e}`).join(`,`);return this.url.searchParams.append(e,`not.in.(${n})`),this}contains(e,t){return typeof t==`string`?this.url.searchParams.append(e,`cs.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cs.{${t.join(`,`)}}`):this.url.searchParams.append(e,`cs.${JSON.stringify(t)}`),this}containedBy(e,t){return typeof t==`string`?this.url.searchParams.append(e,`cd.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cd.{${t.join(`,`)}}`):this.url.searchParams.append(e,`cd.${JSON.stringify(t)}`),this}rangeGt(e,t){return this.url.searchParams.append(e,`sr.${t}`),this}rangeGte(e,t){return this.url.searchParams.append(e,`nxl.${t}`),this}rangeLt(e,t){return this.url.searchParams.append(e,`sl.${t}`),this}rangeLte(e,t){return this.url.searchParams.append(e,`nxr.${t}`),this}rangeAdjacent(e,t){return this.url.searchParams.append(e,`adj.${t}`),this}overlaps(e,t){return typeof t==`string`?this.url.searchParams.append(e,`ov.${t}`):this.url.searchParams.append(e,`ov.{${t.join(`,`)}}`),this}textSearch(e,t,{config:n,type:r}={}){let i=``;r===`plain`?i=`pl`:r===`phrase`?i=`ph`:r===`websearch`&&(i=`w`);let a=n===void 0?``:`(${n})`;return this.url.searchParams.append(e,`${i}fts${a}.${t}`),this}match(e){return Object.entries(e).filter(([e,t])=>t!==void 0).forEach(([e,t])=>{this.url.searchParams.append(e,`eq.${t}`)}),this}not(e,t,n){return this.url.searchParams.append(e,`not.${t}.${n}`),this}or(e,{foreignTable:t,referencedTable:n=t}={}){let r=n?`${n}.or`:`or`;return this.url.searchParams.append(r,`(${e})`),this}filter(e,t,n){return this.url.searchParams.append(e,`${t}.${n}`),this}},ne=class{constructor(e,{headers:t={},schema:n,fetch:r,urlLengthLimit:i=8e3,retry:a}){this.url=e,this.headers=new Headers(t),this.schema=n,this.fetch=r,this.urlLengthLimit=i,this.retry=a}cloneRequestState(){return{url:new URL(this.url.toString()),headers:new Headers(this.headers)}}select(e,t){let{head:n=!1,count:r}=t??{},i=n?`HEAD`:`GET`,a=!1,o=(e??`*`).split(``).map(e=>/\s/.test(e)&&!a?``:(e===`"`&&(a=!a),e)).join(``),{url:s,headers:c}=this.cloneRequestState();return s.searchParams.set(`select`,o),r&&c.append(`Prefer`,`count=${r}`),new _({method:i,url:s,headers:c,schema:this.schema,fetch:this.fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}insert(e,{count:t,defaultToNull:n=!0}={}){let{url:r,headers:i}=this.cloneRequestState();if(t&&i.append(`Prefer`,`count=${t}`),n||i.append(`Prefer`,`missing=default`),Array.isArray(e)){let t=e.reduce((e,t)=>e.concat(Object.keys(t)),[]);if(t.length>0){let e=[...new Set(t)].map(e=>`"${e}"`);r.searchParams.set(`columns`,e.join(`,`))}}return new _({method:`POST`,url:r,headers:i,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}upsert(e,{onConflict:t,ignoreDuplicates:n=!1,count:r,defaultToNull:i=!0}={}){let{url:a,headers:o}=this.cloneRequestState();if(o.append(`Prefer`,`resolution=${n?`ignore`:`merge`}-duplicates`),t!==void 0&&a.searchParams.set(`on_conflict`,t),r&&o.append(`Prefer`,`count=${r}`),i||o.append(`Prefer`,`missing=default`),Array.isArray(e)){let t=e.reduce((e,t)=>e.concat(Object.keys(t)),[]);if(t.length>0){let e=[...new Set(t)].map(e=>`"${e}"`);a.searchParams.set(`columns`,e.join(`,`))}}return new _({method:`POST`,url:a,headers:o,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}update(e,{count:t}={}){let{url:n,headers:r}=this.cloneRequestState();return t&&r.append(`Prefer`,`count=${t}`),new _({method:`PATCH`,url:n,headers:r,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}delete({count:e}={}){let{url:t,headers:n}=this.cloneRequestState();return e&&n.append(`Prefer`,`count=${e}`),new _({method:`DELETE`,url:t,headers:n,schema:this.schema,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}};function v(e){"@babel/helpers - typeof";return v=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},v(e)}function re(e,t){if(v(e)!=`object`||!e)return e;var n=e[Symbol.toPrimitive];if(n!==void 0){var r=n.call(e,t||`default`);if(v(r)!=`object`)return r;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(t===`string`?String:Number)(e)}function ie(e){var t=re(e,`string`);return v(t)==`symbol`?t:t+``}function ae(e,t,n){return(t=ie(t))in e?Object.defineProperty(e,t,{value:n,enumerable:!0,configurable:!0,writable:!0}):e[t]=n,e}function oe(e,t){var n=Object.keys(e);if(Object.getOwnPropertySymbols){var r=Object.getOwnPropertySymbols(e);t&&(r=r.filter(function(t){return Object.getOwnPropertyDescriptor(e,t).enumerable})),n.push.apply(n,r)}return n}function se(e){for(var t=1;t<arguments.length;t++){var n=arguments[t]==null?{}:arguments[t];t%2?oe(Object(n),!0).forEach(function(t){ae(e,t,n[t])}):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(n)):oe(Object(n)).forEach(function(t){Object.defineProperty(e,t,Object.getOwnPropertyDescriptor(n,t))})}return e}var ce=class e{constructor(e,{headers:t={},schema:n,fetch:r,timeout:i,urlLengthLimit:a=8e3,retry:o}={}){this.url=e,this.headers=new Headers(t),this.schemaName=n,this.urlLengthLimit=a;let s=r??globalThis.fetch;i!==void 0&&i>0?this.fetch=(e,t)=>{let n=new AbortController,r=setTimeout(()=>n.abort(),i),a=t?.signal;if(a){if(a.aborted)return clearTimeout(r),s(e,t);let i=()=>{clearTimeout(r),n.abort()};return a.addEventListener(`abort`,i,{once:!0}),s(e,se(se({},t),{},{signal:n.signal})).finally(()=>{clearTimeout(r),a.removeEventListener(`abort`,i)})}return s(e,se(se({},t),{},{signal:n.signal})).finally(()=>clearTimeout(r))}:this.fetch=s,this.retry=o}from(e){if(!e||typeof e!=`string`||e.trim()===``)throw Error(`Invalid relation name: relation must be a non-empty string.`);return new ne(new URL(`${this.url}/${e}`),{headers:new Headers(this.headers),schema:this.schemaName,fetch:this.fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}schema(t){return new e(this.url,{headers:this.headers,schema:t,fetch:this.fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}rpc(e,t={},{head:n=!1,get:r=!1,count:i}={}){let a,o=new URL(`${this.url}/rpc/${e}`),s,c=e=>typeof e==`object`&&!!e&&(!Array.isArray(e)||e.some(c)),l=n&&Object.values(t).some(c);l?(a=`POST`,s=t):n||r?(a=n?`HEAD`:`GET`,Object.entries(t).filter(([e,t])=>t!==void 0).map(([e,t])=>[e,Array.isArray(t)?`{${t.join(`,`)}}`:`${t}`]).forEach(([e,t])=>{o.searchParams.append(e,t)})):(a=`POST`,s=t);let u=new Headers(this.headers);return l?u.set(`Prefer`,i?`count=${i},return=minimal`:`return=minimal`):i&&u.set(`Prefer`,`count=${i}`),new _({method:a,url:o,headers:u,schema:this.schemaName,body:s,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}},le=class{constructor(){}static detectEnvironment(){if(typeof WebSocket<`u`)return{type:`native`,wsConstructor:WebSocket};let e=globalThis;if(typeof globalThis<`u`&&e.WebSocket!==void 0)return{type:`native`,wsConstructor:e.WebSocket};let t=typeof global<`u`?global:void 0;if(t&&t.WebSocket!==void 0)return{type:`native`,wsConstructor:t.WebSocket};if(typeof globalThis<`u`&&e.WebSocketPair!==void 0&&globalThis.WebSocket===void 0)return{type:`cloudflare`,error:`Cloudflare Workers detected. WebSocket clients are not supported in Cloudflare Workers.`,workaround:`Use Cloudflare Workers WebSocket API for server-side WebSocket handling, or deploy to a different runtime.`};if(typeof globalThis<`u`&&e.EdgeRuntime||typeof navigator<`u`&&navigator.userAgent?.includes(`Vercel-Edge`))return{type:`unsupported`,error:`Edge runtime detected (Vercel Edge/Netlify Edge). WebSockets are not supported in edge functions.`,workaround:`Use serverless functions or a different deployment target for WebSocket functionality.`};let n=globalThis.process;if(n){let e=n.versions;if(e&&e.node)return{type:`unsupported`,error:`Node.js detected but native WebSocket not found.`,workaround:`Ensure you are running Node.js 22+ or provide a WebSocket implementation via the transport option.`}}return{type:`unsupported`,error:`Unknown JavaScript runtime without WebSocket support.`,workaround:`Ensure you're running in a supported environment (browser, Node.js, Deno) or provide a custom WebSocket implementation.`}}static getWebSocketConstructor(){let e=this.detectEnvironment();if(e.wsConstructor)return e.wsConstructor;let t=e.error||`WebSocket not supported in this environment.`;throw e.workaround&&(t+=`\n\nSuggested solution: ${e.workaround}`),Error(t)}static isWebSocketSupported(){try{return this.detectEnvironment().type===`native`}catch{return!1}}};let y={closed:`closed`,errored:`errored`,joined:`joined`,joining:`joining`,leaving:`leaving`},ue={close:`phx_close`,error:`phx_error`,join:`phx_join`,reply:`phx_reply`,leave:`phx_leave`,access_token:`access_token`},de={connecting:`connecting`,open:`open`,closing:`closing`,closed:`closed`};var fe=class{constructor(e){this.HEADER_LENGTH=1,this.USER_BROADCAST_PUSH_META_LENGTH=6,this.KINDS={userBroadcastPush:3,userBroadcast:4},this.BINARY_ENCODING=0,this.JSON_ENCODING=1,this.BROADCAST_EVENT=`broadcast`,this.allowedMetadataKeys=[],this.allowedMetadataKeys=e??[]}encode(e,t){if(e.event===this.BROADCAST_EVENT&&!(e.payload instanceof ArrayBuffer)&&typeof e.payload.event==`string`)return t(this._binaryEncodeUserBroadcastPush(e));let n=[e.join_ref,e.ref,e.topic,e.event,e.payload];return t(JSON.stringify(n))}_binaryEncodeUserBroadcastPush(e){return this._isArrayBuffer(e.payload?.payload)?this._encodeBinaryUserBroadcastPush(e):this._encodeJsonUserBroadcastPush(e)}_encodeBinaryUserBroadcastPush(e){let t=e.payload?.payload??new ArrayBuffer(0);return this._encodeUserBroadcastPush(e,this.BINARY_ENCODING,t)}_encodeJsonUserBroadcastPush(e){let t=e.payload?.payload??{},n=new TextEncoder().encode(JSON.stringify(t)).buffer;return this._encodeUserBroadcastPush(e,this.JSON_ENCODING,n)}_encodeUserBroadcastPush(e,t,n){let r=new TextEncoder,i=r.encode(e.topic),a=r.encode(e.ref??``),o=r.encode(e.join_ref??``),s=r.encode(e.payload.event),c=this.allowedMetadataKeys?this._pick(e.payload,this.allowedMetadataKeys):{},l=r.encode(Object.keys(c).length===0?``:JSON.stringify(c));if(o.length>255)throw Error(`joinRef length ${o.length} exceeds maximum of 255`);if(a.length>255)throw Error(`ref length ${a.length} exceeds maximum of 255`);if(i.length>255)throw Error(`topic length ${i.length} exceeds maximum of 255`);if(s.length>255)throw Error(`userEvent length ${s.length} exceeds maximum of 255`);if(l.length>255)throw Error(`metadata length ${l.length} exceeds maximum of 255`);let u=this.USER_BROADCAST_PUSH_META_LENGTH+o.length+a.length+i.length+s.length+l.length,d=new ArrayBuffer(this.HEADER_LENGTH+u),f=new DataView(d),p=new Uint8Array(d),m=0;f.setUint8(m++,this.KINDS.userBroadcastPush),f.setUint8(m++,o.length),f.setUint8(m++,a.length),f.setUint8(m++,i.length),f.setUint8(m++,s.length),f.setUint8(m++,l.length),f.setUint8(m++,t),p.set(o,m),m+=o.length,p.set(a,m),m+=a.length,p.set(i,m),m+=i.length,p.set(s,m),m+=s.length,p.set(l,m),m+=l.length;var h=new Uint8Array(d.byteLength+n.byteLength);return h.set(new Uint8Array(d),0),h.set(new Uint8Array(n),d.byteLength),h.buffer}decode(e,t){if(this._isArrayBuffer(e))return t(this._binaryDecode(e));if(typeof e==`string`){let[n,r,i,a,o]=JSON.parse(e);return t({join_ref:n,ref:r,topic:i,event:a,payload:o})}return t({})}_binaryDecode(e){let t=new DataView(e),n=t.getUint8(0),r=new TextDecoder;switch(n){case this.KINDS.userBroadcast:return this._decodeUserBroadcast(e,t,r)}}_decodeUserBroadcast(e,t,n){let r=t.getUint8(1),i=t.getUint8(2),a=t.getUint8(3),o=t.getUint8(4),s=this.HEADER_LENGTH+4,c=n.decode(e.slice(s,s+r));s+=r;let l=n.decode(e.slice(s,s+i));s+=i;let u=n.decode(e.slice(s,s+a));s+=a;let d=e.slice(s,e.byteLength),f=o===this.JSON_ENCODING?JSON.parse(n.decode(d)):d,p={type:this.BROADCAST_EVENT,event:l,payload:f};return a>0&&(p.meta=JSON.parse(u)),{join_ref:null,ref:null,topic:c,event:this.BROADCAST_EVENT,payload:p}}_isArrayBuffer(e){return e instanceof ArrayBuffer||e?.constructor?.name===`ArrayBuffer`}_pick(e,t){return!e||typeof e!=`object`?{}:Object.fromEntries(Object.entries(e).filter(([e])=>t.includes(e)))}},b;(function(e){e.abstime=`abstime`,e.bool=`bool`,e.date=`date`,e.daterange=`daterange`,e.float4=`float4`,e.float8=`float8`,e.int2=`int2`,e.int4=`int4`,e.int4range=`int4range`,e.int8=`int8`,e.int8range=`int8range`,e.json=`json`,e.jsonb=`jsonb`,e.money=`money`,e.numeric=`numeric`,e.oid=`oid`,e.reltime=`reltime`,e.text=`text`,e.time=`time`,e.timestamp=`timestamp`,e.timestamptz=`timestamptz`,e.timetz=`timetz`,e.tsrange=`tsrange`,e.tstzrange=`tstzrange`})(b||={});let pe=(e,t,n={})=>{let r=n.skipTypes??[];return t?Object.keys(t).reduce((n,i)=>(n[i]=me(i,e,t,r),n),{}):{}},me=(e,t,n,r)=>{let i=t.find(t=>t.name===e)?.type,a=n[e];return i&&!r.includes(i)?he(i,a):ge(a)},he=(e,t)=>{if(e.charAt(0)===`_`)return be(t,e.slice(1,e.length));switch(e){case b.bool:return _e(t);case b.float4:case b.float8:case b.int2:case b.int4:case b.int8:case b.numeric:case b.oid:return ve(t);case b.json:case b.jsonb:return ye(t);case b.timestamp:return xe(t);case b.abstime:case b.date:case b.daterange:case b.int4range:case b.int8range:case b.money:case b.reltime:case b.text:case b.time:case b.timestamptz:case b.timetz:case b.tsrange:case b.tstzrange:return ge(t);default:return ge(t)}},ge=e=>e,_e=e=>{switch(e){case`t`:return!0;case`f`:return!1;default:return e}},ve=e=>{if(typeof e==`string`){let t=parseFloat(e);if(!Number.isNaN(t))return t}return e},ye=e=>{if(typeof e==`string`)try{return JSON.parse(e)}catch{return e}return e},be=(e,t)=>{if(typeof e!=`string`)return e;let n=e.length-1,r=e[n];if(e[0]===`{`&&r===`}`){let r,i=e.slice(1,n);try{r=JSON.parse(`[`+i+`]`)}catch{r=i?i.split(`,`):[]}return r.map(e=>he(t,e))}return e},xe=e=>typeof e==`string`?e.replace(` `,`T`):e,Se=e=>{let t=new URL(e);return t.protocol=t.protocol.replace(/^ws/i,`http`),t.pathname=t.pathname.replace(/\/+$/,``).replace(/\/socket\/websocket$/i,``).replace(/\/socket$/i,``).replace(/\/websocket$/i,``),t.pathname===``||t.pathname===`/`?t.pathname=`/api/broadcast`:t.pathname+=`/api/broadcast`,t.href};var Ce=e=>typeof e==`function`?e:function(){return e},we=typeof self<`u`?self:null,Te=typeof window<`u`?window:null,x=we||Te||globalThis,Ee=`2.0.0`,De=1e4,Oe=1e3,ke=100,S={connecting:0,open:1,closing:2,closed:3},C={closed:`closed`,errored:`errored`,joined:`joined`,joining:`joining`,leaving:`leaving`},w={close:`phx_close`,error:`phx_error`,join:`phx_join`,reply:`phx_reply`,leave:`phx_leave`},Ae={longpoll:`longpoll`,websocket:`websocket`},je={complete:4},Me=`base64url.bearer.phx.`,Ne=class{constructor(e,t,n,r){this.channel=e,this.event=t,this.payload=n||function(){return{}},this.receivedResp=null,this.timeout=r,this.timeoutTimer=null,this.recHooks=[],this.sent=!1,this.ref=void 0}resend(e){this.timeout=e,this.reset(),this.send()}send(){this.hasReceived(`timeout`)||(this.startTimeout(),this.sent=!0,this.channel.socket.push({topic:this.channel.topic,event:this.event,payload:this.payload(),ref:this.ref,join_ref:this.channel.joinRef()}))}receive(e,t){return this.hasReceived(e)&&t(this.receivedResp.response),this.recHooks.push({status:e,callback:t}),this}reset(){this.cancelRefEvent(),this.ref=null,this.refEvent=null,this.receivedResp=null,this.sent=!1}destroy(){this.cancelRefEvent(),this.cancelTimeout()}matchReceive({status:e,response:t,_ref:n}){this.recHooks.filter(t=>t.status===e).forEach(e=>e.callback(t))}cancelRefEvent(){this.refEvent&&this.channel.off(this.refEvent)}cancelTimeout(){clearTimeout(this.timeoutTimer),this.timeoutTimer=null}startTimeout(){this.timeoutTimer&&this.cancelTimeout(),this.ref=this.channel.socket.makeRef(),this.refEvent=this.channel.replyEventName(this.ref),this.channel.on(this.refEvent,e=>{this.cancelRefEvent(),this.cancelTimeout(),this.receivedResp=e,this.matchReceive(e)}),this.timeoutTimer=setTimeout(()=>{this.trigger(`timeout`,{})},this.timeout)}hasReceived(e){return this.receivedResp&&this.receivedResp.status===e}trigger(e,t){this.channel.trigger(this.refEvent,{status:e,response:t})}},Pe=class{constructor(e,t){this.callback=e,this.timerCalc=t,this.timer=void 0,this.tries=0}reset(){this.tries=0,clearTimeout(this.timer)}scheduleTimeout(){clearTimeout(this.timer),this.timer=setTimeout(()=>{this.tries+=1,this.callback()},this.timerCalc(this.tries+1))}},Fe=class{constructor(e,t,n){this.state=C.closed,this.topic=e,this.params=Ce(t||{}),this.socket=n,this.bindings=[],this.bindingRef=0,this.timeout=this.socket.timeout,this.joinedOnce=!1,this.joinPush=new Ne(this,w.join,this.params,this.timeout),this.pushBuffer=[],this.stateChangeRefs=[],this.rejoinTimer=new Pe(()=>{this.socket.isConnected()&&this.rejoin()},this.socket.rejoinAfterMs),this.stateChangeRefs.push(this.socket.onError(()=>this.rejoinTimer.reset())),this.stateChangeRefs.push(this.socket.onOpen(()=>{this.rejoinTimer.reset(),this.isErrored()&&this.rejoin()})),this.joinPush.receive(`ok`,()=>{this.state=C.joined,this.rejoinTimer.reset(),this.pushBuffer.forEach(e=>e.send()),this.pushBuffer=[]}),this.joinPush.receive(`error`,e=>{this.state=C.errored,this.socket.hasLogger()&&this.socket.log(`channel`,`error ${this.topic}`,e),this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.onClose(()=>{this.rejoinTimer.reset(),this.socket.hasLogger()&&this.socket.log(`channel`,`close ${this.topic}`),this.state=C.closed,this.socket.remove(this)}),this.onError(e=>{this.socket.hasLogger()&&this.socket.log(`channel`,`error ${this.topic}`,e),this.isJoining()&&this.joinPush.reset(),this.state=C.errored,this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.joinPush.receive(`timeout`,()=>{this.socket.hasLogger()&&this.socket.log(`channel`,`timeout ${this.topic}`,this.joinPush.timeout),new Ne(this,w.leave,Ce({}),this.timeout).send(),this.state=C.errored,this.joinPush.reset(),this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.on(w.reply,(e,t)=>{this.trigger(this.replyEventName(t),e)})}join(e=this.timeout){if(this.joinedOnce)throw Error(`tried to join multiple times. 'join' can only be called a single time per channel instance`);return this.timeout=e,this.joinedOnce=!0,this.rejoin(),this.joinPush}teardown(){this.pushBuffer.forEach(e=>e.destroy()),this.pushBuffer=[],this.rejoinTimer.reset(),this.joinPush.destroy(),this.state=C.closed,this.bindings=[]}onClose(e){this.on(w.close,e)}onError(e){return this.on(w.error,t=>e(t))}on(e,t){let n=this.bindingRef++;return this.bindings.push({event:e,ref:n,callback:t}),n}off(e,t){this.bindings=this.bindings.filter(n=>!(n.event===e&&(t===void 0||t===n.ref)))}canPush(){return this.socket.isConnected()&&this.isJoined()}push(e,t,n=this.timeout){if(t||={},!this.joinedOnce)throw Error(`tried to push '${e}' to '${this.topic}' before joining. Use channel.join() before pushing events`);let r=new Ne(this,e,function(){return t},n);return this.canPush()?r.send():(r.startTimeout(),this.pushBuffer.push(r)),r}leave(e=this.timeout){this.rejoinTimer.reset(),this.joinPush.cancelTimeout(),this.state=C.leaving;let t=()=>{this.socket.hasLogger()&&this.socket.log(`channel`,`leave ${this.topic}`),this.trigger(w.close,`leave`)},n=new Ne(this,w.leave,Ce({}),e);return n.receive(`ok`,()=>t()).receive(`timeout`,()=>t()),n.send(),this.canPush()||n.trigger(`ok`,{}),n}onMessage(e,t,n){return t}filterBindings(e,t,n){return!0}isMember(e,t,n,r){return this.topic===e?r&&r!==this.joinRef()?(this.socket.hasLogger()&&this.socket.log(`channel`,`dropping outdated message`,{topic:e,event:t,payload:n,joinRef:r}),!1):!0:!1}joinRef(){return this.joinPush.ref}rejoin(e=this.timeout){this.isLeaving()||(this.socket.leaveOpenTopic(this.topic),this.state=C.joining,this.joinPush.resend(e))}trigger(e,t,n,r){let i=this.onMessage(e,t,n,r);if(t&&!i)throw Error(`channel onMessage callbacks must return the payload, modified or unmodified`);let a=this.bindings.filter(r=>r.event===e&&this.filterBindings(r,t,n));for(let e=0;e<a.length;e++)a[e].callback(i,n,r||this.joinRef())}replyEventName(e){return`chan_reply_${e}`}isClosed(){return this.state===C.closed}isErrored(){return this.state===C.errored}isJoined(){return this.state===C.joined}isJoining(){return this.state===C.joining}isLeaving(){return this.state===C.leaving}},Ie=class{static request(e,t,n,r,i,a,o){if(x.XDomainRequest){let n=new x.XDomainRequest;return this.xdomainRequest(n,e,t,r,i,a,o)}else if(x.XMLHttpRequest){let s=new x.XMLHttpRequest;return this.xhrRequest(s,e,t,n,r,i,a,o)}else if(x.fetch&&x.AbortController)return this.fetchRequest(e,t,n,r,i,a,o);else throw Error(`No suitable XMLHttpRequest implementation found`)}static fetchRequest(e,t,n,r,i,a,o){let s={method:e,headers:n,body:r},c=null;return i&&(c=new AbortController,setTimeout(()=>c.abort(),i),s.signal=c.signal),x.fetch(t,s).then(e=>e.text()).then(e=>this.parseJSON(e)).then(e=>o&&o(e)).catch(e=>{e.name===`AbortError`&&a?a():o&&o(null)}),c}static xdomainRequest(e,t,n,r,i,a,o){return e.timeout=i,e.open(t,n),e.onload=()=>{let t=this.parseJSON(e.responseText);o&&o(t)},a&&(e.ontimeout=a),e.onprogress=()=>{},e.send(r),e}static xhrRequest(e,t,n,r,i,a,o,s){e.open(t,n,!0),e.timeout=a;for(let[t,n]of Object.entries(r))e.setRequestHeader(t,n);return e.onerror=()=>s&&s(null),e.onreadystatechange=()=>{e.readyState===je.complete&&s&&s(this.parseJSON(e.responseText))},o&&(e.ontimeout=o),e.send(i),e}static parseJSON(e){if(!e||e===``)return null;try{return JSON.parse(e)}catch{return console&&console.log(`failed to parse JSON response`,e),null}}static serialize(e,t){let n=[];for(var r in e){if(!Object.prototype.hasOwnProperty.call(e,r))continue;let i=t?`${t}[${r}]`:r,a=e[r];typeof a==`object`?n.push(this.serialize(a,i)):n.push(encodeURIComponent(i)+`=`+encodeURIComponent(a))}return n.join(`&`)}static appendParams(e,t){return Object.keys(t).length===0?e:`${e}${e.match(/\?/)?`&`:`?`}${this.serialize(t)}`}},Le=e=>{let t=``,n=new Uint8Array(e),r=n.byteLength;for(let e=0;e<r;e++)t+=String.fromCharCode(n[e]);return btoa(t)},T=class{constructor(e,t){t&&t.length===2&&t[1].startsWith(Me)&&(this.authToken=atob(t[1].slice(Me.length))),this.endPoint=null,this.token=null,this.skipHeartbeat=!0,this.reqs=new Set,this.awaitingBatchAck=!1,this.currentBatch=null,this.currentBatchTimer=null,this.batchBuffer=[],this.onopen=function(){},this.onerror=function(){},this.onmessage=function(){},this.onclose=function(){},this.pollEndpoint=this.normalizeEndpoint(e),this.readyState=S.connecting,setTimeout(()=>this.poll(),0)}normalizeEndpoint(e){return e.replace(`ws://`,`http://`).replace(`wss://`,`https://`).replace(RegExp(`(.*)/`+Ae.websocket),`$1/`+Ae.longpoll)}endpointURL(){return Ie.appendParams(this.pollEndpoint,{token:this.token})}closeAndRetry(e,t,n){this.close(e,t,n),this.readyState=S.connecting}ontimeout(){this.onerror(`timeout`),this.closeAndRetry(1005,`timeout`,!1)}isActive(){return this.readyState===S.open||this.readyState===S.connecting}poll(){let e={Accept:`application/json`};this.authToken&&(e[`X-Phoenix-AuthToken`]=this.authToken),this.ajax(`GET`,e,null,()=>this.ontimeout(),e=>{if(e){var{status:t,token:n,messages:r}=e;if(t===410&&this.token!==null){this.onerror(410),this.closeAndRetry(3410,`session_gone`,!1);return}this.token=n}else t=0;switch(t){case 200:r.forEach(e=>{setTimeout(()=>this.onmessage({data:e}),0)}),this.poll();break;case 204:this.poll();break;case 410:this.readyState=S.open,this.onopen({}),this.poll();break;case 403:this.onerror(403),this.close(1008,`forbidden`,!1);break;case 0:case 500:this.onerror(500),this.closeAndRetry(1011,`internal server error`,500);break;default:throw Error(`unhandled poll status ${t}`)}})}send(e){typeof e!=`string`&&(e=Le(e)),this.currentBatch?this.currentBatch.push(e):this.awaitingBatchAck?this.batchBuffer.push(e):(this.currentBatch=[e],this.currentBatchTimer=setTimeout(()=>{this.batchSend(this.currentBatch),this.currentBatch=null},0))}batchSend(e,t=0){this.awaitingBatchAck=!0;let n=t+ke,r=e.slice(t,n);this.ajax(`POST`,{"Content-Type":`application/x-ndjson`},r.join(`
@@ -8385,6 +8475,299 @@ function enquadrarPontos(pontos){
   }
   mapaMap.fitBounds(L.latLngBounds(pontos), {padding:[36,36], maxZoom:16, animate:false});
 }
+
+/* =====================================================================
+   APRESENTAR O PROJETO — da ideia ao documento pronto
+
+   A tela "Essa ideia já existe?" diz se a cidade já tem lei parecida.
+   Quando não tem, falta o passo seguinte: escrever o projeto. Isto aqui
+   monta a minuta completa — ementa, articulado, justificativa, data e
+   assinatura — com o nome do gabinete e da cidade, e entrega em PDF ou
+   em Word para o gabinete revisar e protocolar.
+
+   O que NÃO dá para fazer: copiar o texto integral da lei da outra
+   cidade. O acervo de sugestões guarda a ementa, a origem e o link —
+   o texto completo mora num PDF no servidor da outra Câmara. Então o
+   articulado sai do modelo padrão de projeto de lei (objeto,
+   regulamentação, despesas, vigência), que é o esqueleto que toda
+   assessoria preenche, e a justificativa cita a lei de origem e os
+   municípios que já aprovaram.
+   ================================================================== */
+
+/* "Institui o Programa X" -> "Fica instituído o Programa X"
+   O verbo da ementa vira o verbo do artigo, concordando com o artigo
+   que vem depois ("o" -> instituído, "a" -> instituída). */
+const VERBOS_PROJETO = [
+  [/^institui(?:\s+se)?\s+/i,      'Fica instituíd{o}'],
+  [/^cria(?:\s+se)?\s+/i,          'Fica criad{o}'],
+  [/^estabelece\s+/i,              'Ficam estabelecid{o}'],
+  [/^determina\s+/i,               'Fica determinad{o}'],
+  [/^obriga\s+/i,                  'Ficam obrigad{o}'],
+  [/^proíbe\s+|^proibe\s+/i,       'Fica proibid{o}'],
+  [/^veda\s+/i,                    'Fica vedad{o}'],
+  [/^denomina\s+/i,                'Fica denominad{o}'],
+  [/^reconhece\s+/i,               'Fica reconhecid{o}'],
+  [/^inclui\s+/i,                  'Fica incluíd{o}'],
+  [/^assegura\s+|^garante\s+/i,    'Fica assegurad{o}'],
+  [/^autoriza\s+/i,                'Fica autorizad{o}'],
+  [/^dispõe\s+sobre\s+/i,          '__DISPOE__'],
+  [/^altera\s+/i,                  '__ALTERA__']
+];
+function artigoPrimeiro(ementa, cidade){
+  const limpa = String(ementa || '').trim().replace(/\s+/g,' ').replace(/\.$/,'');
+  const onde  = cidade ? `, no âmbito do Município de ${cidade},` : ',';
+  for(const [re, molde] of VERBOS_PROJETO){
+    const m = re.exec(limpa);
+    if(!m) continue;
+    const resto = limpa.slice(m[0].length);
+    if(molde === '__DISPOE__') return `Esta Lei dispõe sobre ${resto}${onde === ',' ? '' : ' no Município de ' + cidade}.`;
+    if(molde === '__ALTERA__') return `Esta Lei altera ${resto}.`;
+    /* concordância pelo artigo que abre o complemento */
+    const fem = /^(a|as|uma)\s/i.test(resto);
+    const plu = /^(os|as)\s/i.test(resto);
+    let verbo = molde.replace('{o}', (fem ? 'a' : 'o') + (plu ? 's' : ''));
+    if(plu) verbo = verbo.replace(/^Fica\b/, 'Ficam');
+    return `${verbo}${onde} ${resto}.`;
+  }
+  const inicial = limpa.charAt(0).toLowerCase() + limpa.slice(1);
+  return `Esta Lei trata, no âmbito do Município de ${cidade || ''}, de ${inicial}.`.replace(/\s+,/g,',');
+}
+
+/* Tudo o que o documento precisa saber, num objeto só. */
+function montarProjeto(ctx){
+  const C = cidadeAtual();
+  const cidade = C.nome || perfil.cidade || '—';
+  const uf = C.uf || perfil.uf || '';
+  const hoje = new Date();
+  const ementa = String(ctx.ementa || '').trim().replace(/\s+/g,' ');
+  const sug = ctx.sug || null;
+
+  const artigos = [
+    artigoPrimeiro(ementa, cidade),
+    'O Poder Executivo regulamentará esta Lei no que couber, podendo firmar parcerias com órgãos públicos, entidades da sociedade civil e iniciativa privada para a sua execução.',
+    'As despesas decorrentes da execução desta Lei correrão por conta das dotações orçamentárias próprias, suplementadas se necessário.',
+    'Esta Lei entra em vigor na data de sua publicação.'
+  ];
+
+  const just = [];
+  just.push(`A presente proposição tem por objetivo ${objetivoNoInfinitivo(ementa)}.`);
+  if(sug){
+    const outras = (sug.cidades || []).filter(c => c !== sug.cidade + '/' + sug.uf);
+    just.push(`A medida não é inédita no país: encontra-se em vigor em ${sug.nCidades} ${sug.nCidades > 1 ? 'municípios brasileiros' : 'município brasileiro'}`
+      + (outras.length ? `, entre eles ${outras.slice(0,6).join(', ')}${outras.length > 6 ? ' e outros' : ''}` : '')
+      + `, o que demonstra a viabilidade jurídica e administrativa da proposta.`);
+    just.push(`Tomou-se por referência a ${sug.tipo} nº ${sug.numero}, de ${sug.ano}, do Município de ${sug.cidade}/${sug.uf}`
+      + (sug.link ? ` (${sug.link})` : '') + `, adaptada à realidade local.`);
+  }
+  just.push(`A matéria insere-se na competência municipal para legislar sobre assuntos de interesse local, nos termos do art. 30, inciso I, da Constituição Federal, e não cria despesa que comprometa o equilíbrio orçamentário do Município.`);
+  just.push(`Pelas razões expostas, conto com o apoio dos nobres Pares para a aprovação desta proposição.`);
+
+  return {
+    cidade, uf, estado: ESTADOS[uf] || uf, ementa, artigos, just, sug,
+    titulo: `PROJETO DE LEI Nº ${ctx.numero ? ctx.numero : '______'}/${hoje.getFullYear()}`,
+    autor: perfil.nome || 'Vereador(a)',
+    cargo: perfil.cargo || 'Vereador',
+    partido: perfil.partido || '',
+    data: hoje.toLocaleDateString('pt-BR', {day:'2-digit', month:'long', year:'numeric'}),
+    arquivo: 'projeto-de-lei-' + (ctx.numero ? ctx.numero + '-' : '') + hoje.toISOString().slice(0,10)
+  };
+}
+
+/* ---------- o documento em Word (.doc que o Word abre e edita) ---------- */
+function projetoDoc(p){
+  const E = escapaHtml;
+  const art = p.artigos.map((t,i) =>
+    `<p class=art><b>Art. ${i+1}º</b> ${E(t)}</p>`).join('');
+  const jus = p.just.map(t => `<p class=art>${E(t)}</p>`).join('');
+  return `<!doctype html><html xmlns:w="urn:schemas-microsoft-com:office:word"><head>
+<meta charset="utf-8"><title>${E(p.titulo)}</title>
+<style>
+@page{size:A4;margin:3cm 2.5cm 2cm 3cm}
+body{font-family:"Times New Roman",serif;font-size:12pt;line-height:1.5;text-align:justify}
+h1{font-size:13pt;text-align:center;margin:0 0 4pt}
+h2{font-size:12pt;text-align:center;margin:24pt 0 10pt}
+.cab{text-align:center;font-size:11pt;margin-bottom:18pt}
+.ementa{margin:0 0 22pt 7.5cm;text-align:justify;font-weight:bold}
+.art{margin:0 0 10pt;text-indent:1.25cm}
+.ass{text-align:center;margin-top:34pt}
+.ass b{display:block;text-transform:uppercase}
+</style></head><body>
+<p class=cab>CÂMARA MUNICIPAL DE ${E(p.cidade.toUpperCase())}${p.uf ? ' — ' + E(p.uf) : ''}</p>
+<h1>${E(p.titulo)}</h1>
+<p class=ementa>${E(p.ementa)}</p>
+<p class=art>A Câmara Municipal de ${E(p.cidade)}${p.estado ? ', Estado de ' + E(p.estado) : ''}, aprova:</p>
+${art}
+<p class=ass>${E(p.cidade)}, ${E(p.data)}.</p>
+<p class=ass><b>${E(p.autor)}</b>${E(p.cargo)}${p.partido ? ' — ' + E(p.partido) : ''}</p>
+<h2>JUSTIFICATIVA</h2>
+${jus}
+<p class=ass><b>${E(p.autor)}</b>${E(p.cargo)}${p.partido ? ' — ' + E(p.partido) : ''}</p>
+</body></html>`;
+}
+
+/* ---------- o mesmo documento em PDF ---------- */
+/* Quebra o parágrafo em linhas que cabem na largura, medindo cada
+   palavra com a mesma régua que o resto do PDF usa. */
+function pdfLinhas(texto, largura, tam, negrito){
+  const palavras = String(texto).split(/\s+/).filter(Boolean);
+  const linhas = [];
+  let linha = '';
+  for(const pal of palavras){
+    const teste = linha ? linha + ' ' + pal : pal;
+    if(pdfLarg(teste, tam, negrito) > largura && linha){ linhas.push(linha); linha = pal; }
+    else linha = teste;
+  }
+  if(linha) linhas.push(linha);
+  return linhas;
+}
+function projetoPdf(p){
+  const folhas = [];
+  let f = Folha(), y = 0;
+  const L = PG_L - 2*MARGEM;
+  const abrirFolha = () => { f = Folha(); folhas.push(f); y = PG_A - MARGEM - 40; };
+  const espaco = n => {
+    if(y - n < MARGEM + 40){ abrirFolha(); }
+    y -= n;
+  };
+  const par = (txt, {tam=11, negrito=false, recuo=0, centro=false, largura=L, gap=14} = {}) => {
+    const linhas = pdfLinhas(txt, largura - recuo, tam, negrito);
+    linhas.forEach((ln, i) => {
+      espaco(tam + 4);
+      const x = MARGEM + recuo;
+      if(centro) f.texto(MARGEM + (L - pdfLarg(ln, tam, negrito))/2, y, ln, tam, negrito, C_TINTA);
+      else f.texto(x + (i === 0 ? 0 : 0), y, ln, tam, negrito, C_TINTA);
+    });
+    y -= gap;
+  };
+
+  abrirFolha();
+  pdfMarca(f, MARGEM, PG_A - MARGEM - 34, 26);
+  f.texto(MARGEM + 34, PG_A - MARGEM - 20, `CÂMARA MUNICIPAL DE ${p.cidade.toUpperCase()}${p.uf ? ' — ' + p.uf : ''}`, 10, true, C_FRACO);
+  f.linha(MARGEM, PG_A - MARGEM - 44, PG_L - MARGEM, PG_A - MARGEM - 44);
+  y = PG_A - MARGEM - 76;
+
+  par(p.titulo, {tam:14, negrito:true, centro:true, gap:20});
+  /* a ementa vai recuada à direita, como manda a técnica legislativa */
+  par(p.ementa, {tam:11, negrito:true, recuo:L*0.42, largura:L, gap:22});
+  par(`A Câmara Municipal de ${p.cidade}${p.estado ? ', Estado de ' + p.estado : ''}, aprova:`, {gap:18});
+  p.artigos.forEach((t,i) => par(`Art. ${i+1}º  ${t}`, {gap:12}));
+  espaco(20);
+  par(`${p.cidade}, ${p.data}.`, {centro:true, gap:34});
+  par(p.autor.toUpperCase(), {negrito:true, centro:true, gap:4});
+  par(`${p.cargo}${p.partido ? ' — ' + p.partido : ''}`, {tam:10, centro:true, gap:26});
+  par('JUSTIFICATIVA', {tam:12, negrito:true, centro:true, gap:16});
+  p.just.forEach(t => par(t, {gap:12}));
+
+  folhas.forEach((fo, i) => pdfRodape(fo, i+1, folhas.length));
+  return pdfMontar(folhas);
+}
+
+/* ---------- a janela: revisar e baixar ---------- */
+let projetoCtx = null;
+
+function abrirProjetoLei(ctx){
+  projetoCtx = {ementa: ctx.ementa || '', sug: ctx.sug || null, numero: ''};
+  const campoE = document.getElementById('projEmenta');
+  const campoN = document.getElementById('projNumero');
+  if(campoE) campoE.value = projetoCtx.ementa;
+  if(campoN) campoN.value = '';
+  const org = document.getElementById('projOrigem');
+  if(org){
+    const s = projetoCtx.sug;
+    org.innerHTML = s
+      ? `Baseado na <strong>${escapaHtml(s.tipo)} nº ${escapaHtml(String(s.numero))}/${s.ano}</strong> de `
+        + `${escapaHtml(s.cidade)}/${escapaHtml(s.uf)} — já aprovada em ${s.nCidades} município${s.nCidades>1?'s':''}. `
+        + (s.link ? `<a href="${escapaHtml(s.link)}" target="_blank" rel="noopener">Ver a lei de origem</a>` : '')
+      : 'Projeto montado a partir da ideia que você escreveu.';
+  }
+  previewProjeto();
+  openModal('modal-projeto');
+  paintIcons(document.getElementById('modal-projeto'));
+}
+
+function lerProjetoDaTela(){
+  projetoCtx = projetoCtx || {};
+  projetoCtx.ementa = (document.getElementById('projEmenta')?.value || '').trim();
+  projetoCtx.numero = (document.getElementById('projNumero')?.value || '').trim();
+  return montarProjeto(projetoCtx);
+}
+
+function previewProjeto(){
+  const box = document.getElementById('projPrevia');
+  if(!box) return;
+  const p = lerProjetoDaTela();
+  const E = escapaHtml;
+  box.innerHTML = `<h4>${E(p.titulo)}</h4>
+    <p class="pv-ementa">${E(p.ementa) || '<em>escreva a ementa acima</em>'}</p>
+    <p>A Câmara Municipal de ${E(p.cidade)}${p.estado ? ', Estado de ' + E(p.estado) : ''}, aprova:</p>
+    ${p.artigos.map((t,i)=>`<p><b>Art. ${i+1}º</b> ${E(t)}</p>`).join('')}
+    <p class="pv-centro">${E(p.cidade)}, ${E(p.data)}.</p>
+    <p class="pv-centro"><b>${E(p.autor.toUpperCase())}</b><br>${E(p.cargo)}${p.partido?' — '+E(p.partido):''}</p>
+    <p class="pv-just">JUSTIFICATIVA</p>
+    ${p.just.map(t=>`<p>${E(t)}</p>`).join('')}`;
+}
+
+document.getElementById('projEmenta')?.addEventListener('input', previewProjeto);
+document.getElementById('projNumero')?.addEventListener('input', previewProjeto);
+
+document.getElementById('projPdf')?.addEventListener('click', async () => {
+  const p = lerProjetoDaTela();
+  if(!p.ementa){ toast('Escreva a ementa antes de baixar.'); return; }
+  const r = await entregarArquivo(p.arquivo + '.pdf', projetoPdf(p), 'application/pdf');
+  toast(r === 'ok' ? 'Projeto de lei baixado em PDF.' : 'Não foi possível baixar o arquivo.');
+});
+document.getElementById('projWord')?.addEventListener('click', async () => {
+  const p = lerProjetoDaTela();
+  if(!p.ementa){ toast('Escreva a ementa antes de baixar.'); return; }
+  /* .doc com HTML dentro: o Word abre, mantém a formatação e deixa
+     editar. Gerar .docx de verdade exigiria uma biblioteca externa, que
+     este sistema não carrega. */
+  const r = await entregarArquivo(p.arquivo + '.doc', '﻿' + projetoDoc(p), 'application/msword');
+  toast(r === 'ok' ? 'Projeto de lei baixado em Word.' : 'Não foi possível baixar o arquivo.');
+});
+
+/* Os botões "Apresentar o projeto" nascem dentro do HTML que a tela de
+   Inteligência Legislativa desenha, então escutamos no documento. */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-apresentar]');
+  if(!b) return;
+  ev.preventDefault();
+  const i = b.dataset.apresentar;
+  const sug = (i !== '' && typeof SUGESTOES !== 'undefined') ? SUGESTOES[+i] : null;
+  abrirProjetoLei({ementa: b.dataset.ementa || (sug ? sug.ementa : ''), sug});
+});
+
+/* A ementa é escrita no presente ("Institui o Programa..."), mas a
+   justificativa precisa do infinitivo ("tem por objetivo instituir o
+   Programa..."). Sem isto sai "tem por objetivo institui", que é o tipo
+   de erro que queima um projeto na leitura. */
+const INFINITIVOS = [
+  [/^institui(\s+se)?\s+/i, 'instituir '], [/^cria(\s+se)?\s+/i, 'criar '],
+  [/^estabelece\s+/i, 'estabelecer '],     [/^determina\s+/i, 'determinar '],
+  [/^obriga\s+/i, 'obrigar '],             [/^proíbe\s+|^proibe\s+/i, 'proibir '],
+  [/^veda\s+/i, 'vedar '],                 [/^denomina\s+/i, 'denominar '],
+  [/^reconhece\s+/i, 'reconhecer '],       [/^inclui\s+/i, 'incluir '],
+  [/^assegura\s+/i, 'assegurar '],         [/^garante\s+/i, 'garantir '],
+  [/^autoriza\s+/i, 'autorizar '],         [/^dispõe\s+sobre\s+/i, 'dispor sobre '],
+  [/^altera\s+/i, 'alterar '],             [/^acrescenta\s+/i, 'acrescentar '],
+  [/^revoga\s+/i, 'revogar '],             [/^fica\s+instituíd[ao]\s+/i, 'instituir ']
+];
+function objetivoNoInfinitivo(ementa){
+  const limpa = String(ementa||'').trim().replace(/\s+/g,' ').replace(/\.$/,'');
+  for(const [re, verbo] of INFINITIVOS){
+    const m = re.exec(limpa);
+    if(m) return verbo + limpa.slice(m[0].length);
+  }
+  return 'tratar do seguinte: ' + limpa.charAt(0).toLowerCase() + limpa.slice(1);
+}
+
+/* O nome do estado por extenso, como manda o preâmbulo de uma lei. */
+const ESTADOS = {AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',
+  DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',
+  MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',
+  PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',
+  RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',
+  SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
 
 </script>
 
