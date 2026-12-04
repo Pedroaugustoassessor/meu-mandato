@@ -3246,11 +3246,32 @@ textarea.select,
 
     <!-- ============ ANIVERSÁRIOS ============ -->
     <section class="view" id="view-aniversarios">
-      <div class="toolbar">
-        <div class="toolbar__filters"><h3 class="toolbar__title">Aniversariantes da base</h3></div>
+      <!-- o retrato dos aniversários da base -->
+      <div class="stats stats--click" id="bdayKpis"></div>
+      <div class="cols cols--iguais">
+        <div class="panel">
+          <header class="panel__head"><div><h3>Aniversários ao longo do ano</h3><p>Quantos em cada mês</p></div></header>
+          <div class="colchart" id="chartBdayMes"></div>
+        </div>
+        <div class="panel">
+          <header class="panel__head"><div><h3>Faixa de idade</h3><p>Quem é a sua base</p></div></header>
+          <div class="barchart" id="chartBdayIdade"></div>
+        </div>
+      </div>
+
+      <div class="toolbar toolbar--sub">
+        <div class="toolbar__filters">
+          <h3 class="toolbar__title" id="bdayTitulo">Aniversariantes da base</h3>
+          <span class="mat-count" id="bdayCount"></span>
+        </div>
+        <div class="seg" id="bdayJanela">
+          <button type="button" data-bdias="30" class="active">30 dias</button>
+          <button type="button" data-bdias="90">90 dias</button>
+          <button type="button" data-bdias="365">O ano todo</button>
+        </div>
       </div>
       <div id="bdayGroups"></div>
-      <div class="empty" id="emptyBday" hidden><i data-i="cake"></i><p>Nenhum aniversário nos próximos 30 dias.</p></div>
+      <div class="empty" id="emptyBday" hidden><i data-i="cake"></i><p id="emptyBdayTexto">Nenhum aniversário nos próximos 30 dias.</p></div>
     </section>
 
     <!-- ============ CONFIGURAÇÕES ============ -->
@@ -7935,13 +7956,79 @@ function diasAte(nasc){
   if(prox<t) prox.setFullYear(t.getFullYear()+1);
   return {dias:Math.round((prox-t)/864e5), idade:prox.getFullYear()-b.getFullYear(), prox};
 }
+/* Quantos dias para a frente a lista olha: 30 é o padrão, mas quem está
+   organizando o ano precisa enxergar mais longe. */
+let bdayJanela = 30;
+
+/* ===== O RETRATO DOS ANIVERSÁRIOS ========================================
+   A tela só mostrava os próximos 30 dias — e, quando não havia nenhum,
+   ficava uma página em branco que não dizia nem quantas pessoas têm a
+   data cadastrada. Agora o painel conta a base inteira.
+   ========================================================================= */
+const MES_CURTO = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+function renderBdayKpis(){
+  const box=document.getElementById('bdayKpis'); if(!box) return;
+  const comData = apoiadores.filter(a=>a.nasc);
+  const todos = comData.map(a=>({...a, ...diasAte(a.nasc)}));
+  const hoje=new Date();
+  const hojeN   = todos.filter(a=>a.dias===0).length;
+  const em7     = todos.filter(a=>a.dias>=0 && a.dias<=7).length;
+  const noMes   = comData.filter(a=>+String(a.nasc).slice(5,7) === hoje.getMonth()+1).length;
+  const semData = apoiadores.length - comData.length;
+  const idades  = todos.map(a=>a.idade).filter(n=>Number.isFinite(n) && n>0 && n<120);
+  const media   = idades.length ? Math.round(idades.reduce((x,y)=>x+y,0)/idades.length) : null;
+
+  box.innerHTML=[
+    ['cake','gold','Hoje', hojeN, hojeN ? todos.filter(a=>a.dias===0).map(a=>a.nome).slice(0,2).join(', ') : 'Ninguém faz hoje', 0],
+    ['bell','green','Próximos 7 dias', em7, em7 ? 'Dá tempo de preparar a mensagem' : 'Semana sem aniversário', 7],
+    ['calendar','blue','Neste mês', noMes, MES_LONGO[hoje.getMonth()], 30],
+    ['users','green','Com data cadastrada', comData.length,
+      semData ? `${semData} ${semData===1?'contato ainda sem':'contatos ainda sem'} data` : 'Toda a base tem data', null]
+  ].map(([ic,cor,lb,v,pe,janela])=>statCard({
+      ico:ic, cor, titulo:lb, valor:v, pe,
+      attrs: janela===null ? 'data-bdayir="apoiadores"' : `data-bdias="${janela===0?1:janela}"`
+  })).join('');
+  paintIcons(box);
+
+  /* por mês do ano: mostra onde a base se concentra */
+  const porMes = Array(12).fill(0);
+  comData.forEach(a=>{ const m=+String(a.nasc).slice(5,7); if(m>=1&&m<=12) porMes[m-1]++; });
+  drawColumns('chartBdayMes', porMes.map((n,i)=>[MES_CURTO[i], n]), 'gold');
+
+  /* faixas de idade */
+  const faixas=[['Até 17',0,17],['18 a 29',18,29],['30 a 44',30,44],['45 a 59',45,59],['60 ou mais',60,200]];
+  drawBars('chartBdayIdade', faixas.map(([rot,de,ate])=>
+    [rot, idades.filter(n=>n>=de && n<=ate).length]), 'blue');
+
+  const sub=document.getElementById('bdayCount');
+  if(sub) sub.textContent = media ? `idade média de ${media} anos` : '';
+}
+const MES_LONGO=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho',
+                 'Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+/* os cartões e o seletor mudam a janela da lista de baixo */
+document.addEventListener('click', e=>{
+  const ir=e.target.closest('[data-bdayir]');
+  if(ir){ e.preventDefault(); go(ir.dataset.bdayir); return; }
+  const b=e.target.closest('[data-bdias]');
+  if(!b) return;
+  e.preventDefault();
+  bdayJanela=+b.dataset.bdias;
+  document.querySelectorAll('#bdayJanela button').forEach(x=>
+    x.classList.toggle('active', +x.dataset.bdias===bdayJanela));
+  renderAniversarios();
+});
+
 function renderAniversarios(){
+  renderBdayKpis();
   const lista=apoiadores.filter(a=>a.nasc).map(a=>({...a,...diasAte(a.nasc)}))
-    .filter(a=>a.dias<=30).sort((a,b)=>a.dias-b.dias);
+    .filter(a=>a.dias<=bdayJanela).sort((a,b)=>a.dias-b.dias);
   const buckets=[
     {t:'Hoje 🎉', f:a=>a.dias===0, today:true},
     {t:'Próximos 7 dias', f:a=>a.dias>=1&&a.dias<=7},
-    {t:'Ainda este mês', f:a=>a.dias>7&&a.dias<=30}
+    {t:'Ainda este mês', f:a=>a.dias>7&&a.dias<=30},
+    {t:'Mais para a frente', f:a=>a.dias>30}
   ];
   const wrap=document.getElementById('bdayGroups');
   wrap.innerHTML=buckets.map(bk=>{
@@ -7962,7 +8049,20 @@ function renderAniversarios(){
     return `<div class="bday-group"><div class="bday-group__title">${bk.t}<span class="pill">${items.length}</span></div>
       <div class="card-grid">${cards}</div></div>`;
   }).join('');
+  /* o vazio passa a explicar o motivo, em vez de só dizer que não há */
+  const comData = apoiadores.filter(a=>a.nasc).length;
+  const txt=document.getElementById('emptyBdayTexto');
+  if(txt) txt.textContent = !apoiadores.length
+    ? 'Nenhum apoiador cadastrado ainda.'
+    : !comData
+      ? 'Nenhum contato da base tem data de nascimento cadastrada. Preencha o campo no cadastro do apoiador para o gabinete não perder nenhum aniversário.'
+      : bdayJanela>=365
+        ? 'Nenhum aniversário encontrado na base.'
+        : `Nenhum aniversário nos próximos ${bdayJanela} dias. Experimente ampliar o período acima.`;
   document.getElementById('emptyBday').hidden = lista.length>0;
+  const tit=document.getElementById('bdayTitulo');
+  if(tit) tit.textContent = bdayJanela>=365 ? 'Aniversariantes do ano'
+    : `Aniversariantes dos próximos ${bdayJanela} dias`;
   paintIcons(wrap);
 }
 
