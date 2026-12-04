@@ -913,13 +913,37 @@ a.radar__item:hover{background:#e6f6ec;transform:translateX(2px)}
 .anexo--erro .anexo__nome small{color:#8a2b1e}
 
 #modal-anexo{z-index:70}
-.anexo-ver{padding:0 24px;display:grid;place-items:center;min-height:220px;max-height:62vh;overflow:auto}
-.anexo-ver img,.anexo-ver video{max-width:100%;max-height:58vh;border-radius:12px;display:block}
+/* A janela se ajusta ao conteúdo: foto e vídeo pedem espaço, um aviso de
+   duas linhas não — antes o PDF abria numa janela enorme e quase vazia,
+   com os botões perdidos lá embaixo. */
+.modal__box--anexo{max-width:860px;display:flex;flex-direction:column}
+.modal__box--anexo-fino{max-width:460px}
+
+.anexo-ver{padding:22px 24px;display:grid;place-items:center;max-height:60vh;overflow:auto}
+.anexo-ver img,.anexo-ver video{max-width:100%;max-height:56vh;border-radius:12px;display:block}
 .anexo-ver audio{width:100%}
-.anexo-ver__carregando{display:grid;place-items:center;padding:40px}
-.anexo-ver__aviso{font-size:13.5px;color:var(--slate);text-align:center;line-height:1.6;padding:30px 10px}
+.anexo-ver__carregando{display:grid;place-items:center;padding:36px}
+
+.anexo-ver__aviso{display:flex;flex-direction:column;align-items:center;gap:14px;
+  font-size:13.5px;color:var(--slate);text-align:center;line-height:1.6;padding:8px 4px}
+.anexo-ver__aviso b{color:var(--ink)}
 .anexo-ver__aviso a{color:var(--green-700);font-weight:600}
-@media(max-width:560px){ .anexo__bt span{display:none} }
+.anexo-ver__simbolo{width:54px;height:54px;border-radius:16px;background:#e6f6ec;color:var(--green);
+  display:grid;place-items:center}
+.anexo-ver__simbolo i{width:26px;height:26px}
+
+/* o rodapé: separado do conteúdo, com o tipo do arquivo à esquerda */
+.anexo-acoes{display:flex;align-items:center;gap:12px;padding:16px 24px;
+  border-top:1px solid var(--line);background:#fbfcfb;border-radius:0 0 20px 20px}
+.anexo-acoes__info{flex:1;min-width:0;font-family:'Sora';font-size:12.5px;font-weight:600;color:var(--muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media(max-width:560px){
+  .anexo__bt span{display:none}
+  .anexo-acoes{flex-wrap:wrap}
+  .anexo-acoes__info{flex:1 0 100%;margin-bottom:2px}
+  .anexo-acoes .btn{flex:1}
+}
 .anexo__x{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:8px;
   display:grid;place-items:center;color:var(--muted);cursor:pointer;transition:.15s;flex:0 0 auto}
 .anexo__x:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
@@ -3680,16 +3704,17 @@ textarea.select,
 <!-- ===== MODAL: DETALHES / EDITAR DEMANDA ===== -->
 <!-- ===== MODAL: VER O ANEXO ===== -->
 <div class="modal" id="modal-anexo">
-  <div class="modal__box modal__box--larga">
+  <div class="modal__box modal__box--anexo" id="anexoBox">
     <header class="modal__head">
       <h3 id="anexoTitulo">Anexo</h3>
       <button class="modal__x" data-close><i data-i="close"></i></button>
     </header>
     <div class="anexo-ver" id="anexoVer"></div>
-    <div class="form__actions">
+    <footer class="anexo-acoes">
+      <span class="anexo-acoes__info" id="anexoInfo"></span>
       <button type="button" class="btn btn--ghost" data-close>Fechar</button>
       <button type="button" class="btn btn--primary" id="anexoBaixarBt"><i data-i="file"></i>Baixar</button>
-    </div>
+    </footer>
   </div>
 </div>
 
@@ -8659,15 +8684,34 @@ async function abrirAnexo(a){
   openModal('modal-anexo');
   paintIcons(document.getElementById('modal-anexo'));
 
+  const info=document.getElementById('anexoInfo');
+  const caixa=document.getElementById('anexoBox');
+  const selo = ehImagem(a.tipo) ? 'Foto' : ehVideo(a.tipo) ? 'Vídeo' : ehAudio(a.tipo) ? 'Áudio'
+    : ((a.nome||'').split('.').pop()||'arquivo').toUpperCase().slice(0,5);
+  if(info) info.textContent = `${selo} · ${tamanhoBonito(a.tam||0)}`;
+
   const url = await anexoUrl(a);
-  if(!url){ box.innerHTML = '<p class="anexo-ver__aviso">Não consegui carregar este arquivo.</p>'; return; }
+  if(!url){
+    caixa?.classList.add('modal__box--anexo-fino');
+    box.innerHTML = `<div class="anexo-ver__aviso">
+      <span class="anexo-ver__simbolo"><i data-i="bell"></i></span>
+      <p>Não consegui carregar este arquivo.</p></div>`;
+    paintIcons(box);
+    return;
+  }
+  /* mídia ocupa a janela larga; aviso de texto cabe numa estreita */
+  const comPrevia = temPrevia(a.tipo);
+  caixa?.classList.toggle('modal__box--anexo-fino', !comPrevia);
+
   if(ehImagem(a.tipo))      box.innerHTML = `<img src="${url}" alt="${escapaHtml(a.nome||'')}">`;
   else if(ehVideo(a.tipo))  box.innerHTML = `<video src="${url}" controls playsinline></video>`;
   else if(ehAudio(a.tipo))  box.innerHTML = `<audio src="${url}" controls></audio>`;
-  else box.innerHTML = `<p class="anexo-ver__aviso">
-      Este tipo de arquivo não abre aqui dentro.
-      <a href="${url}" target="_blank" rel="noopener">Abrir em outra aba</a> ou use o botão Baixar.
-    </p>`;
+  else box.innerHTML = `<div class="anexo-ver__aviso">
+      <span class="anexo-ver__simbolo"><i data-i="${ANEXO_ICO(a.tipo)}"></i></span>
+      <p>Este formato não abre aqui dentro.<br>Use <b>Baixar</b> para salvar no computador,
+      ou <a href="${url}" target="_blank" rel="noopener">abra em outra aba</a>.</p>
+    </div>`;
+  paintIcons(box);
 }
 function fecharAnexo(){
   const m=document.getElementById('modal-anexo');
