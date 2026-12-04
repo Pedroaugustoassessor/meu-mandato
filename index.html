@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://sapl.patosdeminas.mg.leg.br https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://tile.openstreetmap.org https://*.tile.openstreetmap.org; media-src 'self' blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://sapl.patosdeminas.mg.leg.br https://nominatim.openstreetmap.org https://overpass-api.de https://overpass.kumi.systems https://overpass.private.coffee; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'none'">
 <title>Meu Mandato</title>
 <style>
 @font-face {
@@ -210,16 +210,16 @@ i[data-i]{width:20px;height:20px;display:inline-block;flex:0 0 auto;background:c
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;
   box-shadow:var(--shadow);position:relative;overflow:hidden}
-.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold)}
-.stat__ico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:16px}
-.stat__ico i{width:24px;height:24px}
+.stat__top{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.stat__ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto}
+.stat__ico i{width:20px;height:20px}
 .stat__ico--green{background:#e6f6ec;color:var(--green)}
 .stat__ico--gold{background:#fff6cc;color:#a9820a}
 .stat__ico--blue{background:#e9eefb;color:var(--blue)}
-.stat__info span{display:block;font-size:13px;color:var(--slate);font-weight:500}
-.stat__info strong{font-family:'Sora';font-size:32px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
-.stat__trend{display:inline-block;margin-top:8px;font-style:normal;font-size:12px;font-weight:600;color:var(--muted)}
-.stat__trend.up{color:var(--green)}
+.stat__tit{font-family:'Sora';font-size:15px;font-weight:600;letter-spacing:-.015em;color:var(--ink);
+  line-height:1.25;margin:0}
+.stat__num{display:block;font-family:'Sora';font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.stat__pe{display:block;margin-top:8px;font-style:normal;font-size:12.5px;font-weight:500;color:var(--muted)}
 
 /* ===== TWO COLUMNS ===== */
 .cols{display:grid;grid-template-columns:1.7fr 1fr;gap:20px;align-items:start}
@@ -252,6 +252,7 @@ i[data-i]{width:20px;height:20px;display:inline-block;flex:0 0 auto;background:c
 .tag--blue{background:var(--info-bg);color:var(--info)}
 .tag--green{background:var(--ok-bg);color:var(--ok)}
 .tag--green-soft{background:#e6f6ec;color:var(--green-700)}
+.tag--gold{background:#fff6cc;color:#a9820a}
 
 /* agenda */
 .agenda{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
@@ -426,11 +427,26 @@ textarea.select{resize:vertical;min-height:72px;line-height:1.5}
 .pcard__head span{font-size:12.5px;color:var(--muted)}
 .pcard__row{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--slate);padding:4px 0}
 .pcard__row i{width:16px;height:16px;color:var(--green);flex:0 0 auto}
+.pcard__head .tag{display:inline-block;font-size:11px;margin-top:3px}
+.pcard__head .tag--gold{background:#fff6cc;color:#a9820a}
+.pcard__head .tag + .tag{margin-left:5px}
+/* O resumo da pessoa: no máximo três linhas, o resto fica no title. */
+.pcard__obs{margin:9px 0 0;font-size:13px;line-height:1.45;color:var(--muted);
+  padding-top:9px;border-top:1px solid var(--line);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pcard__del{position:absolute;top:12px;right:12px;width:30px;height:30px;border:1px solid var(--line);
   background:#fff;border-radius:8px;display:grid;place-items:center;color:var(--muted);cursor:pointer;
   transition:.15s;z-index:2}
 .pcard__del:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
 .pcard__del i{width:15px;height:15px}
+/* Dois botões no canto do cartão: editar e excluir, lado a lado. */
+.pcard__acoes{position:absolute;top:12px;right:12px;display:flex;gap:6px;z-index:2}
+.pcard__acoes .pcard__del{position:static;top:auto;right:auto}
+.pcard__edit{width:30px;height:30px;border:1px solid var(--line);
+  background:#fff;border-radius:8px;display:grid;place-items:center;color:var(--muted);cursor:pointer;
+  transition:.15s}
+.pcard__edit:hover{border-color:var(--green);color:var(--green);background:#e6f6ec}
+.pcard__edit i{width:15px;height:15px}
 
 /* Enquanto o pedaço pesado da tela não chega (Mapa, Inteligência
    Legislativa), a tela fica apagada com um girador no meio. Dura o
@@ -447,6 +463,15 @@ textarea.select{resize:vertical;min-height:72px;line-height:1.5}
    barras coloridas. As três cores são os três tipos de compromisso.
    ========================================================================= */
 .field-hint{font-family:'Inter';font-weight:400;font-size:12.5px;color:var(--muted);margin-top:-6px}
+
+/* Resumo do topo da agenda: a mesma faixa de números das demandas,
+   separada do calendário que vem logo abaixo. */
+.agkpis{margin-bottom:22px}
+.agkpis .stat__pe{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;line-height:1.35}
+.agkpis .stat:focus-visible{outline:none;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--green)}
+@media(max-width:1000px){.agkpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.agkpis{grid-template-columns:1fr}}
 
 .cal{display:flex;flex-direction:column;gap:14px}
 
@@ -789,6 +814,183 @@ textarea.select{resize:vertical;min-height:72px;line-height:1.5}
 .bar__fill--gold{background:linear-gradient(90deg,#FFD000,#F2B705)}
 .bar__fill--blue{background:linear-gradient(90deg,#2f5fd0,#0B2E6B)}
 
+/* ===== O PAINEL QUE GIRA (painel inicial) ================================
+   Abas em cima, conteúdo embaixo. As vistas têm alturas diferentes, então
+   o corpo tem altura mínima: sem isso o cartão pulava a cada troca.
+   ========================================================================= */
+.dcard--radar{overflow:hidden}
+.radar__abas{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px}
+.radar__aba{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;
+  font-family:'Sora';font-size:12.5px;font-weight:600;color:var(--slate);
+  background:#f1f5f2;border-radius:999px;padding:7px 13px;transition:.18s}
+.radar__aba:hover{background:#e6f6ec;color:var(--green-700)}
+.radar__aba.is-on{background:linear-gradient(180deg,var(--green),var(--green-900));color:#f2f8f4}
+.radar__selo{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;
+  border-radius:999px;background:#fff6cc;color:#a9820a;font-size:10.5px;font-weight:700}
+.radar__aba.is-on .radar__selo{background:rgba(255,255,255,.22);color:#fff}
+
+.radar__corpo{display:flex;flex-direction:column;gap:8px;min-height:232px;
+  animation:radarEntra .35s cubic-bezier(.22,1,.36,1)}
+@keyframes radarEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.radar__corpo{animation:none}}
+
+.radar__item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:13px;
+  background:#f8faf8;text-decoration:none;color:inherit;transition:.15s}
+a.radar__item:hover{background:#e6f6ec;transform:translateX(2px)}
+.radar__item--estatico{cursor:default}
+.radar__ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.radar__ico i{width:17px;height:17px}
+.radar__ico--green{background:#e6f6ec;color:var(--green)}
+.radar__ico--gold{background:#fff6cc;color:#a9820a}
+.radar__ico--blue{background:#e9eefb;color:var(--blue)}
+.radar__txt{flex:1;min-width:0}
+.radar__txt b{display:block;font-family:'Sora';font-size:13.5px;font-weight:600;line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.radar__item--ideia .radar__txt b{white-space:normal;font-size:12.5px}
+.radar__txt small{display:block;font-size:12px;color:var(--muted);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.radar__n{font-family:'Sora';font-size:19px;font-weight:700;color:var(--ink);flex:0 0 auto}
+.radar__seta{width:15px;height:15px;color:var(--muted);flex:0 0 auto}
+.radar__zap{flex:0 0 auto;border:1px solid var(--line);background:#fff;cursor:pointer;
+  font-family:'Sora';font-size:12px;font-weight:600;color:var(--green-700);
+  padding:6px 11px;border-radius:999px;text-decoration:none;transition:.15s}
+.radar__zap:hover{border-color:var(--green);background:#e6f6ec}
+.radar__nota{font-size:12.5px;color:var(--muted);margin-bottom:2px}
+.radar__vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;flex:1;text-align:center;color:var(--muted);padding:18px 10px}
+.radar__vazio i{width:28px;height:28px;color:#bcd0c2}
+.radar__vazio p{font-size:13px;max-width:30ch;line-height:1.45}
+
+/* ===== ANEXOS ============================================================
+   A área de escolher arquivos e a lista do que já está preso à demanda.
+   ========================================================================= */
+.anexos{display:flex;flex-direction:column;gap:10px}
+.anexos__solta{display:flex;align-items:center;gap:12px;cursor:pointer;
+  border:1.5px dashed var(--line);border-radius:13px;padding:14px 16px;background:#f8faf8;
+  transition:.18s;font-family:'Sora'}
+.anexos__solta:hover{border-color:var(--green);background:#f1f8f3}
+.anexos__solta i{width:20px;height:20px;color:var(--green);flex:0 0 auto}
+.anexos__solta b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}
+.anexos__solta small{display:block;font-family:'Inter';font-size:12px;color:var(--muted);margin-top:2px}
+.anexos__solta--fina{padding:11px 14px}
+
+.anexos__lista{display:flex;flex-direction:column;gap:8px}
+.anexo{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:11px;padding:9px 12px}
+.anexo__ico{width:30px;height:30px;border-radius:9px;background:#e6f6ec;color:var(--green);
+  display:grid;place-items:center;flex:0 0 auto}
+.anexo__ico i{width:16px;height:16px}
+.anexo__nome{flex:1;min-width:0;font-size:13.5px;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anexo__nome small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+/* a miniatura da foto: reconhecer o arquivo sem precisar abrir */
+.anexo__capa{width:44px;height:44px;border-radius:9px;overflow:hidden;flex:0 0 auto;
+  background:#e6f6ec;color:var(--green);display:grid;place-items:center;cursor:pointer}
+.anexo__capa img{width:100%;height:100%;object-fit:cover;display:block}
+.anexo__capa i{width:18px;height:18px}
+.anexo__bt{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;
+  font-family:'Sora';font-size:12px;font-weight:600;color:var(--slate);cursor:pointer;
+  padding:6px 11px;border-radius:999px;flex:0 0 auto;transition:.15s}
+.anexo__bt i{width:13px;height:13px}
+.anexo__bt:hover{border-color:var(--green);color:var(--green);background:#e6f6ec}
+
+/* o visualizador */
+/* o visualizador abre POR CIMA da ficha da demanda, que continua aberta
+   atrás — fechar o anexo devolve a pessoa para onde ela estava */
+/* ---- os três estados de um anexo: subindo, salvo e falhou ---- */
+.anexo--enviando{background:#f8faf8;border-style:dashed}
+.anexo__spin{width:16px;height:16px;border:2px solid #cfe3d6;border-top-color:var(--green);
+  border-radius:50%;animation:anexoGira .7s linear infinite;display:block}
+@keyframes anexoGira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.anexo__spin{animation-duration:2s}}
+
+.anexo--salvo{border-color:#b9e3c8;background:#f3fbf6}
+.anexo__salvo{flex:0 0 auto;font-family:'Sora';font-size:11.5px;font-weight:700;color:var(--green-700);
+  background:#dff3e6;border-radius:999px;padding:4px 10px;animation:fade .3s ease}
+
+.anexo--erro{border-color:#f3c9c2;background:var(--red-bg)}
+.anexo--erro .anexo__ico{background:#f8d9d4;color:var(--red)}
+.anexo--erro .anexo__nome small{color:#8a2b1e}
+
+#modal-anexo{z-index:70}
+.anexo-ver{padding:0 24px;display:grid;place-items:center;min-height:220px;max-height:62vh;overflow:auto}
+.anexo-ver img,.anexo-ver video{max-width:100%;max-height:58vh;border-radius:12px;display:block}
+.anexo-ver audio{width:100%}
+.anexo-ver__carregando{display:grid;place-items:center;padding:40px}
+.anexo-ver__aviso{font-size:13.5px;color:var(--slate);text-align:center;line-height:1.6;padding:30px 10px}
+.anexo-ver__aviso a{color:var(--green-700);font-weight:600}
+@media(max-width:560px){ .anexo__bt span{display:none} }
+.anexo__x{width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:8px;
+  display:grid;place-items:center;color:var(--muted);cursor:pointer;transition:.15s;flex:0 0 auto}
+.anexo__x:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.anexo__x i{width:14px;height:14px}
+
+/* o selo de "tem anexo" no cartão da demanda */
+.clipe{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;
+  font-family:'Sora';color:var(--muted)}
+.clipe i{width:13px;height:13px}
+
+/* ===== RELATÓRIOS ========================================================
+   A barra de período em cima, os gráficos de coluna e a grade das seções.
+   ========================================================================= */
+.rel-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.rel-topo .btn{margin-left:auto}
+.rel-datas{display:flex;align-items:center;gap:10px}
+.rel-datas label{display:flex;align-items:center;gap:8px;font-family:'Sora';font-size:12.5px;
+  font-weight:600;color:var(--muted);background:var(--card);border-radius:999px;padding:5px 14px 5px 16px;
+  box-shadow:0 1px 2px rgba(16,40,26,.04), 0 10px 26px -14px rgba(16,40,26,.16)}
+.rel-datas input{border:0;background:none;font-family:'Inter';font-size:13.5px;color:var(--ink);
+  padding:6px 0;outline:none;cursor:pointer}
+.rel-resumo{font-size:13.5px;color:var(--muted);margin-bottom:22px}
+
+.rep-sep--primeira{margin-top:0;padding-top:0;border-top:0}
+
+/* a linha do tempo larga ao lado da rosca */
+.rel-grade{display:grid;grid-template-columns:1.7fr 1fr;gap:20px;align-items:stretch;margin-top:20px}
+.rel-grade .panel{display:flex;flex-direction:column}
+.panel--rosca{align-items:center}
+.panel--rosca .panel__head{width:100%}
+.cols--iguais{grid-template-columns:1fr 1fr;margin-top:20px}
+.view .stats + .cols, .view .stats + .rel-grade{margin-top:20px}
+
+/* ---- gráfico de colunas ---- */
+/* 'stretch' em vez de 'flex-end': assim cada coluna recebe a altura da
+   caixa mesmo quando o painel não é flex, e é a barra de dentro que se
+   apoia na base. Com flex-end a coluna encolhia e o gráfico sumia. */
+.colchart{display:flex;align-items:stretch;gap:10px;min-height:190px;padding-top:6px;flex:1}
+.col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.col__val{font-family:'Sora';font-size:12px;font-weight:700;color:var(--ink);min-height:15px}
+.col__track{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.col__fill{width:100%;max-width:46px;border-radius:10px 10px 4px 4px;
+  transition:height .7s cubic-bezier(.2,.8,.3,1)}
+.col__fill--green{background:linear-gradient(180deg,#0aa347,#065f2a)}
+.col__fill--gold{background:linear-gradient(180deg,#FFD000,#F2B705)}
+.col__fill--blue{background:linear-gradient(180deg,#2f5fd0,#0B2E6B)}
+.col__fill--zero{background:#dfe8e1}
+.col__label{font-size:11.5px;color:var(--muted);font-weight:500;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+@media(max-width:980px){
+  .rel-grade,.cols--iguais{grid-template-columns:1fr}
+  .rel-topo .btn{margin-left:0;width:100%}
+}
+@media(max-width:560px){
+  .rel-datas{width:100%}
+  .rel-datas label{flex:1;justify-content:space-between}
+  .colchart{gap:5px;min-height:150px}
+  .col__label{font-size:10px}
+  /* são dezesseis cartões nesta tela: empilhados viram uma rolagem sem fim */
+  #view-relatorios .stats{grid-template-columns:1fr 1fr;gap:12px}
+  #view-relatorios .stat{padding:14px}
+  #view-relatorios .stat__top{gap:9px;margin-bottom:10px}
+  #view-relatorios .stat__ico{width:32px;height:32px;border-radius:10px}
+  #view-relatorios .stat__ico i{width:17px;height:17px}
+  #view-relatorios .stat__tit{font-size:12.5px}
+  #view-relatorios .stat__num{font-size:26px}
+  #view-relatorios .stat__pe{font-size:11px;line-height:1.35}
+  .bar{grid-template-columns:92px 1fr 32px;gap:8px}
+}
+
 /* ===== ANIVERSÁRIOS ===== */
 .bday-group{margin-bottom:26px}
 .bday-group__title{display:flex;align-items:center;gap:10px;font-family:'Sora';font-size:14px;font-weight:700;
@@ -842,6 +1044,14 @@ textarea.select{resize:vertical;min-height:72px;line-height:1.5}
 .field input,.field select{font-family:'Inter';font-weight:400;font-size:14.5px;padding:12px 14px;
   border:1px solid var(--line);border-radius:11px;background:#f8faf8;color:var(--ink);transition:.18s}
 .field input:focus,.field select:focus{outline:none;border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(0,155,58,.12)}
+/* Caixa de marcar dentro do formulário (ex.: "é militante"). */
+.check{display:flex;align-items:center;gap:10px;font-family:'Sora';font-size:13.5px;font-weight:600;
+  color:var(--ink);cursor:pointer;padding:11px 14px;border:1px solid var(--line);border-radius:11px;
+  background:#f8faf8;transition:.18s}
+.check:hover{border-color:var(--green)}
+.check input{width:18px;height:18px;accent-color:var(--green);cursor:pointer;flex:0 0 auto;margin:0}
+.check:focus-within{border-color:var(--green);background:#fff;box-shadow:0 0 0 3px rgba(0,155,58,.12)}
+
 .form__actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:12px;margin-top:4px}
 
 /* ===== INSTALL BUTTON ===== */
@@ -1251,6 +1461,19 @@ body.is-locked{overflow:hidden}
 .legis-carregando .gate__spin{margin:0;width:22px;height:22px;border-width:2px}
 
 /* veredito */
+/* O projeto que acabou de ser conferido, por extenso e antes do veredito:
+   sem ele o "Nada parecido no acervo" não dizia de qual projeto falava. */
+.conferido{border-left:4px solid var(--green);background:#f8faf8;border-radius:0 14px 14px 0;
+  padding:14px 18px;margin-bottom:14px}
+.conferido__rot{display:inline-flex;align-items:center;gap:7px;font-family:'Sora';font-size:11.5px;
+  font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green-700)}
+.conferido__rot i{width:14px;height:14px}
+.conferido__ementa{font-family:'Sora';font-size:15px;font-weight:600;line-height:1.4;color:var(--ink);
+  margin-top:7px}
+.conferido__origem{display:block;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.conferido__origem a{color:var(--green-700);font-weight:600}
+@media(max-width:560px){ .conferido__ementa{font-size:14px} }
+
 .vered{border-radius:14px;padding:18px 20px;border:1px solid}
 .vered strong{display:block;font-size:1.06rem;margin-bottom:5px}
 .vered p{font-size:.88rem;line-height:1.6}
@@ -1497,10 +1720,12 @@ body.is-locked{overflow:hidden}
      pode ficar quatro telas abaixo */
   #projKpis{grid-template-columns:1fr 1fr;gap:12px}
   #projKpis .stat{padding:14px}
-  #projKpis .stat__ico{width:34px;height:34px;border-radius:10px;margin-bottom:10px}
-  #projKpis .stat__ico i{width:18px;height:18px}
-  #projKpis .stat__info strong{font-size:24px}
-  #projKpis .stat__trend{font-size:11px;line-height:1.35}
+  #projKpis .stat__top{gap:9px;margin-bottom:10px}
+  #projKpis .stat__ico{width:32px;height:32px;border-radius:10px}
+  #projKpis .stat__ico i{width:17px;height:17px}
+  #projKpis .stat__tit{font-size:13px}
+  #projKpis .stat__num{font-size:26px}
+  #projKpis .stat__pe{font-size:11px;line-height:1.35}
   #view-projetos .search{width:100%}
   #view-projetos .select{flex:1;min-width:142px}
 }
@@ -1546,6 +1771,16 @@ body.is-locked{overflow:hidden}
 .dcard__top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
 .dcard__top h2{font-family:'Sora';font-size:16px;font-weight:600;letter-spacing:-.015em}
 .dcard__sub{font-size:13px;color:var(--muted);margin-top:2px}
+/* ícone ao lado do título dos cartões do painel — o mesmo desenho dos
+   cartões de número das outras telas */
+.dcard__id{display:flex;align-items:center;gap:10px;min-width:0}
+.dcard__ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.dcard__ico i{width:18px;height:18px}
+.dcard__ico--green{background:#e6f6ec;color:var(--green)}
+.dcard__ico--gold{background:#fff6cc;color:#a9820a}
+.dcard__ico--blue{background:#e9eefb;color:var(--blue)}
+/* no cartão verde o fundo claro sumiria: ali o selo é translúcido */
+.dcard--hero .dcard__ico{background:rgba(255,255,255,.16);color:#eaf6ee}
 .dcard__selo{font-size:12.5px;font-weight:600;color:var(--green-700);background:#e9f5ec;
   border-radius:999px;padding:5px 12px;white-space:nowrap}
 
@@ -1606,8 +1841,17 @@ body.is-locked{overflow:hidden}
   box-shadow:0 1px 2px rgba(16,40,26,.04), 0 8px 20px -12px rgba(16,40,26,.18)}
 .dcard .qa__ico{width:44px;height:44px;border-radius:13px}
 .dcard .qa__ico i{width:21px;height:21px}
+
+/* Atalhos sem moldura: o cartão some e sobram só os botões, mais compactos. */
+.dcard--atalhos{background:none;box-shadow:none;padding:0;border-radius:0}
+.dcard--atalhos:hover{transform:none;box-shadow:none}
+.dcard--atalhos .quick__grid{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.dcard--atalhos .qa{padding:12px 8px;gap:7px;font-size:12.5px;border-radius:14px}
+.dcard--atalhos .qa__ico{width:36px;height:36px;border-radius:11px}
+.dcard--atalhos .qa__ico i{width:18px;height:18px}
 @media(max-width:560px){
   .dcard{padding:16px}
+  .dcard--atalhos{padding:0}
   .dcard__num{font-size:36px}
   .barras{gap:6px;min-height:140px}
 }
@@ -1740,14 +1984,20 @@ body.is-locked{overflow:hidden}
   color: var(--green);
 }
 
-/* a barra de filtros: tudo centrado na mesma linha, ação sempre à direita */
+/* A barra de filtros: ação sempre à direita. Quando os filtros não cabem
+   numa linha só, o botão acompanha a PRIMEIRA linha em vez de flutuar no
+   meio da pilha — que era o que desalinhava a tela de entregas. */
 .toolbar{
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   row-gap: 12px;
 }
-.toolbar__filters{ align-items: center; gap: 12px }
-.toolbar .btn{ margin-left: auto }
+/* o piso de 46px é a altura dos controles: com ele, uma barra de uma
+   linha só (Relatórios) continua centrada com o botão ao lado */
+.toolbar__filters{ align-items: center; gap: 12px; min-height: 46px }
+.toolbar .btn{ margin-left: auto; align-self: flex-start }
+/* a contagem ("12 entregas") é texto baixo no meio de controles de 46px */
+.toolbar__filters > .mat-count{ align-self: center; line-height: 46px }
 
 /* o cabeçalho da tela, com o título maior e mais fechado, como no modelo */
 .topbar__title h1{
@@ -1780,10 +2030,23 @@ body.is-locked{overflow:hidden}
 .minical{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-top:12px;flex:1}
 @media(min-width:760px){.minical{grid-template-columns:minmax(260px,1.1fr) minmax(0,1fr);gap:22px}}
 
-.minical__nav{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.minical__nav strong{font-family:'Sora';font-size:14px;font-weight:600;min-width:118px;text-align:center}
-.minical__nav .icon-btn{width:34px;height:34px}
-.minical__nav .icon-btn i{width:15px;height:15px}
+/* As setas e o mês viram uma peça só, como um seletor: antes eram dois
+   botões soltos de bordas finas, que pareciam desligados do texto. */
+.minical__nav{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.mnav{display:inline-flex;align-items:center;gap:2px;background:#f1f5f2;border-radius:999px;padding:4px}
+.mnav strong{font-family:'Sora';font-size:14px;font-weight:600;min-width:132px;text-align:center;
+  color:var(--ink);letter-spacing:-.01em;user-select:none}
+.mnav__seta{width:30px;height:30px;border:0;border-radius:50%;background:transparent;cursor:pointer;
+  display:grid;place-items:center;color:var(--slate);transition:.15s}
+.mnav__seta:hover{background:#fff;color:var(--green);box-shadow:0 1px 3px rgba(16,40,26,.12)}
+.mnav__seta:active{transform:scale(.92)}
+.mnav__seta:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--green)}
+.mnav__seta i{width:16px;height:16px}
+
+/* só aparece quando o calendário não está no mês de hoje */
+.mnav__hoje{border:0;cursor:pointer;background:#e6f6ec;color:var(--green-700);
+  font-family:'Sora';font-size:12px;font-weight:600;padding:7px 13px;border-radius:999px;transition:.15s}
+.mnav__hoje:hover{background:var(--green);color:#fff}
 
 .minical__wd,.minical__dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .minical__wd{margin-bottom:6px}
@@ -1826,12 +2089,7 @@ body.is-locked{overflow:hidden}
   box-shadow:0 1px 2px rgba(16,40,26,.04), 0 10px 26px -14px rgba(16,40,26,.16);
   transition:transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
 }
-.stat::before{display:none}                 /* a tarja dourada sai */
-.stat__ico{width:40px;height:40px;border-radius:12px;margin-bottom:14px}
-.stat__ico i{width:21px;height:21px}
-.stat__info span{font-size:13.5px;color:var(--slate)}
-.stat__info strong{display:block;font-size:38px;font-weight:700;letter-spacing:-.04em;margin-top:6px}
-.stat__trend{margin-top:8px;font-weight:500;font-size:12.5px}
+.stat__num{margin-top:2px}
 .stats--click .stat{border:0}
 .stats--click .stat:hover{transform:translateY(-3px);
   box-shadow:0 1px 2px rgba(16,40,26,.05), 0 18px 34px -16px rgba(16,40,26,.28)}
@@ -1859,7 +2117,8 @@ body.is-locked{overflow:hidden}
    espremer o título do cartão numa coluna de quatro linhas */
 @media(max-width:620px){
   .dcard--cal .dcard__top{flex-wrap:wrap}
-  .dcard--cal .minical__nav{width:100%;justify-content:space-between;margin-top:4px}
+  .dcard--cal .minical__nav{width:100%;justify-content:space-between;margin-top:6px}
+  .mnav{flex:1;justify-content:space-between}
 }
 
 /* ===== APRESENTAR O PROJETO DE LEI ===== */
@@ -1876,6 +2135,14 @@ body.is-locked{overflow:hidden}
 .proj__previa p{margin:0 0 10px;text-indent:28px}
 .proj__previa .pv-centro{text-indent:0;text-align:center;margin-top:18px}
 .proj__previa .pv-just{text-align:center;font-weight:700;margin:20px 0 10px;text-indent:0;font-family:'Sora';font-size:14px}
+.proj__previa .pv-end{text-indent:0;font-weight:700;font-size:12px;letter-spacing:.02em;
+  text-transform:uppercase;color:var(--slate);margin-bottom:16px;font-family:'Sora'}
+/* os avisos antes de baixar: cidade faltando e iniciativa do Executivo */
+.pv-aviso{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.45;
+  border-radius:12px;padding:11px 13px;margin-top:8px}
+.pv-aviso i{width:16px;height:16px;flex:0 0 auto;margin-top:1px}
+.pv-aviso--erro{background:var(--red-bg);color:#8a2b1e}
+.pv-aviso--atencao{background:var(--amber-bg);color:#7a5205}
 .proj__aviso{font-size:12.5px;color:var(--slate);background:#fdf8e8;border-radius:12px;padding:12px 14px;
   box-shadow:inset 0 0 0 1px #f0e2b4}
 @media(max-width:700px){.proj__campos{grid-template-columns:1fr}}
@@ -1887,6 +2154,180 @@ body.is-locked{overflow:hidden}
 .apresentar__txt strong{display:block;font-family:'Sora';font-size:14.5px}
 .apresentar__txt p{font-size:13px;color:var(--slate);margin-top:2px}
 .apresentar__txt small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+
+/* =====================================================================
+   O CANTO REDONDO NO RESTO DO SISTEMA  —  02/12/2026
+
+   O desenho novo (botões, busca e seletor em pílula) ficou só na barra
+   de filtros. Isto aqui leva o mesmo canto para todo controle que tinha
+   sobrado quadrado: seletores, campos de texto, a barra do calendário,
+   os botõezinhos de ícone e as caixas de aviso.
+
+   O caso mais visível era o <select>: ele já estava com 999px, mas o
+   navegador desenha o seletor NATIVO do sistema, que ignora o canto do
+   CSS. Por isso ele aparecia quadrado ao lado de uma busca redonda. A
+   cura é desligar a aparência nativa (appearance:none) e desenhar a
+   setinha por conta própria — é a regra logo abaixo.
+   ===================================================================== */
+:root{
+  --r-ctrl: 999px;   /* o que fica na régua dos controles: pílula */
+  --r-box: 16px;     /* caixinhas de aviso e blocos por dentro do cartão */
+  --r-card: 20px;    /* cartões, painéis e modais */
+}
+
+/* ---------- 1: o seletor deixa de ser o do sistema ---------- */
+select,
+.select,
+.field select,
+.legis-sel{
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.6 6 6.4 11 1.6' stroke='%235c6b62' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 8px;
+  padding-right: 34px;
+  cursor: pointer;
+  /* o rótulo longo corta com reticências em vez de perder a última letra */
+  text-overflow: ellipsis;
+}
+/* o fundo branco do foco é atalho (background:#fff) e apagaria a seta:
+   redesenha-se ela aqui, com a mesma força de seletor */
+select:focus,
+.select:focus,
+.field select:focus,
+.legis-sel:focus{
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.6 6 6.4 11 1.6' stroke='%23009B3A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 8px;
+}
+select::-ms-expand{display:none}
+
+/* ---------- 2: campo de texto e seletor na mesma pílula ---------- */
+.field input,
+.field select,
+input.select,
+.legis-form input[type=text],
+.legis-sel,
+.bairro-add input,
+.pj-hist__add input,
+.gate__card .field input{
+  border-radius: var(--r-ctrl);
+  /* 16px, e não os 18px da busca: o canto totalmente redondo já afasta o
+     texto da borda, e os 4px de sobra devolvem espaço ao texto de
+     exemplo, que estava sendo cortado nos campos de duas colunas. */
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.field select,
+.legis-sel{ padding-right: 34px }
+/* o campo de várias linhas não vira pílula — ganha o canto das caixas */
+.field textarea,
+textarea.select,
+.proj__campos textarea{
+  border-radius: var(--r-box);
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+/* ---------- 3: a barra do calendário ---------- */
+.cal__busca{ border-radius: var(--r-ctrl); padding: 0 18px }
+.cal__seta{ border-radius: 50% }
+.cal__hoje{ border-radius: var(--r-ctrl); padding: 0 18px }
+.cal__vistas{ border-radius: var(--r-ctrl) }
+.cal__vistas button{ border-radius: var(--r-ctrl) }
+.cal-fil__btn{ border-radius: var(--r-ctrl); padding: 8px 16px }
+.cal-fil__menu{ border-radius: var(--r-box) }
+.cal-fil__it{ border-radius: var(--r-ctrl) }
+.cal__aviso{ border-radius: var(--r-box) }
+
+/* ---------- 4: os botõezinhos de ícone viram redondos ---------- */
+.modal__x,
+.row-act{ border-radius: 50% }
+.sidebar__logout{ border-radius: 50% }
+.pop-gmaps a{ border-radius: var(--r-ctrl) }
+
+/* ---------- 5: os botões que tinham ficado para trás ---------- */
+.confirma__acoes .btn{ border-radius: var(--r-ctrl) }
+.btn-text{ border-radius: var(--r-ctrl) }
+.install-btn{ border-radius: var(--r-ctrl) }
+.gate__google{ border-radius: var(--r-ctrl) }
+.gate__tabs{ border-radius: var(--r-ctrl) }
+.gate__tabs button,
+.gate__tabs-marca{ border-radius: var(--r-ctrl) }
+.gate :is(button,input,a):focus-visible{ border-radius: var(--r-ctrl) }
+
+/* ---------- 6: as caixas de aviso e os blocos internos ---------- */
+.det__resposta,
+.gate__erro,
+.gate__dica,
+.gate__msg--calma,
+.proj__aviso,
+.imp-passo,
+.papel__op,
+.cfg-action,
+.norma,
+.sug__n,
+.appt,
+.pj,
+.kcol{ border-radius: var(--r-box) }
+.banner__cta{ border-radius: var(--r-ctrl) }
+
+/* ---------- 7: o que sobrou em volta ---------- */
+.menu__item{ border-radius: var(--r-ctrl) }
+.menu__badge{ border-radius: var(--r-ctrl) }
+.sidebar__user{ border-radius: var(--r-box) }
+.toast{ border-radius: var(--r-ctrl) }
+.cal-mes{ border-radius: var(--r-box) }
+.mapa-leaflet{ border-radius: var(--r-box) }
+.cfg-nota{ border-radius: var(--r-box) }
+
+/* a régua dos filtros com folga para "Todas as prioridades" inteiro:
+   18px de recuo + o rótulo + os 34px da setinha não cabiam em 190px */
+.toolbar__filters > .select{ flex: 0 1 196px }
+
+/* =========================================================================
+   O PAINEL DO DIA EM VERDE
+   O mesmo verde do cartão "Total de demandas", inclusive o brilho dourado
+   no canto. Fica depois de tudo porque '.dcard' define o fundo branco mais
+   abaixo no arquivo, e empatando na especificidade quem vem por último vence.
+   ========================================================================= */
+.dcard--radar{color:#eaf6ee;background:linear-gradient(135deg,var(--green-800) 0%,var(--green-900) 100%);
+  box-shadow:0 14px 30px -16px rgba(6,61,34,.7)}
+.dcard--radar::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(90% 80% at 100% 100%,rgba(255,223,0,.18),transparent 60%)}
+/* o conteúdo fica acima do brilho */
+.dcard--radar > *{position:relative;z-index:1}
+.dcard--radar h2{color:#eaf6ee}
+.dcard--radar .dcard__sub{color:#a8d8bb}
+.dcard--radar .dcard__ico{background:rgba(255,255,255,.14);color:var(--gold)}
+
+.dcard--radar .radar__aba{background:rgba(255,255,255,.1);color:#cfe8d8}
+.dcard--radar .radar__aba:hover{background:rgba(255,255,255,.2);color:#fff}
+.dcard--radar .radar__aba.is-on{background:var(--gold);color:var(--green-900)}
+.dcard--radar .radar__selo{background:var(--gold);color:var(--green-900)}
+.dcard--radar .radar__aba.is-on .radar__selo{background:var(--green-900);color:var(--gold)}
+
+.dcard--radar .radar__item{background:rgba(255,255,255,.08)}
+.dcard--radar a.radar__item:hover{background:rgba(255,255,255,.16)}
+.dcard--radar .radar__ico--green,.dcard--radar .radar__ico--gold,.dcard--radar .radar__ico--blue{
+  background:rgba(255,255,255,.14)}
+.dcard--radar .radar__ico--green{color:#7fd6a0}
+.dcard--radar .radar__ico--gold{color:var(--gold)}
+.dcard--radar .radar__ico--blue{color:#a9c2f5}
+.dcard--radar .radar__txt b,.dcard--radar .radar__n{color:#eaf6ee}
+.dcard--radar .radar__txt small,.dcard--radar .radar__nota{color:#a8d8bb}
+.dcard--radar .radar__seta{color:#7fae92}
+.dcard--radar .radar__vazio{color:#a8d8bb}
+.dcard--radar .radar__vazio i{color:#4e8468}
+.dcard--radar .radar__zap{background:var(--gold);border-color:var(--gold);color:var(--green-900)}
+.dcard--radar .radar__zap:hover{background:#ffe84d;border-color:#ffe84d}
+
+.dcard--radar .rosca svg circle:first-child{stroke:rgba(255,255,255,.12)}
+.dcard--radar .rosca__centro strong{color:#eaf6ee}
+.dcard--radar .rosca__centro span,.dcard--radar .rosca__legenda{color:#a8d8bb}
+.dcard--radar .rosca__legenda b{color:#eaf6ee}
 
 </style>
 
@@ -2142,13 +2583,11 @@ body.is-locked{overflow:hidden}
     <span class="menu__label">Rotina</span>
     <a class="menu__item" data-view="agenda" href="#"><i data-i="calendar"></i>Agenda<span class="menu__badge" id="badgeAgenda" hidden>0</span></a>
     <a class="menu__item" data-view="aniversarios" href="#"><i data-i="cake"></i>Aniversários<span class="menu__badge" id="badgeBday" hidden>0</span></a>
-    <a class="menu__item" data-view="mapa" href="#"><i data-i="map"></i>Mapa</a>
-    <a class="menu__item" data-view="relatorios" href="#"><i data-i="chart"></i>Relatórios</a>
-
-    <span class="menu__label">Pessoas</span>
     <a class="menu__item" data-view="apoiadores" href="#"><i data-i="heart"></i>Apoiadores</a>
+    <a class="menu__item" data-view="mapa" href="#"><i data-i="map"></i>Mapa</a>
 
     <span class="menu__label">Sistema</span>
+    <a class="menu__item" data-view="relatorios" href="#"><i data-i="chart"></i>Relatórios</a>
     <a class="menu__item" data-view="acessos" href="#" id="menuAcessos"><i data-i="users"></i>Equipe e acessos<span class="menu__badge" id="badgeAcessos" hidden>0</span></a>
     <a class="menu__item" data-view="config" href="#"><i data-i="gear"></i>Configurações</a>
   </nav>
@@ -2212,7 +2651,10 @@ body.is-locked{overflow:hidden}
         <!-- os quatro números do gabinete -->
         <article class="dcard dcard--hero" style="grid-area:k1">
           <header class="dcard__top">
-            <h2>Total de demandas</h2>
+            <div class="dcard__id">
+              <span class="dcard__ico dcard__ico--green"><i data-i="file"></i></span>
+              <h2>Total de demandas</h2>
+            </div>
             <button type="button" class="dcard__go" data-go="demandas" aria-label="Abrir a tela de demandas"><i data-i="external"></i></button>
           </header>
           <strong class="dcard__num" id="kpiDemandas">0</strong>
@@ -2221,7 +2663,10 @@ body.is-locked{overflow:hidden}
 
         <article class="dcard" style="grid-area:k2">
           <header class="dcard__top">
-            <h2>Total de apoiadores</h2>
+            <div class="dcard__id">
+              <span class="dcard__ico dcard__ico--gold"><i data-i="heart"></i></span>
+              <h2>Total de apoiadores</h2>
+            </div>
             <button type="button" class="dcard__go" data-go="apoiadores" aria-label="Abrir a tela de apoiadores"><i data-i="external"></i></button>
           </header>
           <strong class="dcard__num" id="kpiApoiadores">0</strong>
@@ -2230,7 +2675,10 @@ body.is-locked{overflow:hidden}
 
         <article class="dcard" style="grid-area:k3">
           <header class="dcard__top">
-            <h2>Entregas em andamento</h2>
+            <div class="dcard__id">
+              <span class="dcard__ico dcard__ico--blue"><i data-i="target"></i></span>
+              <h2>Entregas em andamento</h2>
+            </div>
             <button type="button" class="dcard__go" data-go="projetos" aria-label="Abrir a gestão de demandas"><i data-i="external"></i></button>
           </header>
           <strong class="dcard__num" id="kpiProjetos">0</strong>
@@ -2239,7 +2687,10 @@ body.is-locked{overflow:hidden}
 
         <article class="dcard" style="grid-area:k4">
           <header class="dcard__top">
-            <h2>Equipe do gabinete</h2>
+            <div class="dcard__id">
+              <span class="dcard__ico dcard__ico--green"><i data-i="users"></i></span>
+              <h2>Equipe do gabinete</h2>
+            </div>
             <button type="button" class="dcard__go" data-go="acessos" aria-label="Abrir equipe e acessos"><i data-i="external"></i></button>
           </header>
           <strong class="dcard__num" id="kpiAssessores">0</strong>
@@ -2254,9 +2705,12 @@ body.is-locked{overflow:hidden}
               <p class="dcard__sub">Os dias marcados têm compromisso</p>
             </div>
             <div class="minical__nav">
-              <button type="button" class="icon-btn btn--sm" id="miniCalAnt" aria-label="Mês anterior"><i data-i="left"></i></button>
-              <strong id="miniCalMes">—</strong>
-              <button type="button" class="icon-btn btn--sm" id="miniCalProx" aria-label="Próximo mês"><i data-i="right"></i></button>
+              <button type="button" class="mnav__hoje" id="miniCalHoje" hidden>Voltar para hoje</button>
+              <div class="mnav" role="group" aria-label="Escolher o mês">
+                <button type="button" class="mnav__seta" id="miniCalAnt" aria-label="Mês anterior"><i data-i="chevron-left"></i></button>
+                <strong id="miniCalMes">—</strong>
+                <button type="button" class="mnav__seta" id="miniCalProx" aria-label="Próximo mês"><i data-i="chevron-right"></i></button>
+              </div>
             </div>
           </header>
           <div class="minical">
@@ -2307,21 +2761,23 @@ body.is-locked{overflow:hidden}
           <ul class="demands" id="dashDemandas"></ul>
         </section>
 
-        <!-- andamento do atendimento -->
-        <section class="dcard dcard--rosca" style="grid-area:st" aria-labelledby="dashStatusH">
+        <!-- o painel que gira: o que pede atenção hoje -->
+        <section class="dcard dcard--radar" style="grid-area:st" aria-labelledby="dashRadarH">
           <header class="dcard__top">
-            <div>
-              <h2 id="dashStatusH">Andamento</h2>
-              <p class="dcard__sub">Situação das demandas do gabinete</p>
+            <div class="dcard__id">
+              <span class="dcard__ico dcard__ico--green"><i data-i="target"></i></span>
+              <div>
+                <h2 id="dashRadarH">O dia do mandato</h2>
+                <p class="dcard__sub" id="radarSub">O que pede atenção agora</p>
+              </div>
             </div>
           </header>
-          <div class="rosca" id="dashRosca"></div>
-          <ul class="rosca__legenda" id="dashRoscaLegenda"></ul>
+          <div class="radar__abas" id="radarAbas" role="tablist"></div>
+          <div class="radar__corpo" id="radarCorpo"></div>
         </section>
 
         <!-- ações rápidas -->
-        <section class="dcard" style="grid-area:aq" aria-labelledby="dashAcoesH">
-          <header class="dcard__top"><h2 id="dashAcoesH">Ações rápidas</h2></header>
+        <section class="dcard dcard--atalhos" style="grid-area:aq" aria-label="Ações rápidas">
           <div class="quick__grid">
             <a href="#" class="qa" data-action="nova-demanda"><span class="qa__ico qa__ico--green"><i data-i="plus"></i></span>Nova demanda</a>
             <a href="#" class="qa" data-action="novo-apoiador"><span class="qa__ico qa__ico--gold"><i data-i="heart"></i></span>Cadastrar apoiador</a>
@@ -2344,10 +2800,10 @@ body.is-locked{overflow:hidden}
       <div class="quickadd">
         <div class="quickadd__ico"><i data-i="plus"></i></div>
         <div class="quickadd__body">
-          <label for="qaDemanda">Registrar uma nova demanda</label>
+          <label for="qaDemanda">Nova demanda</label>
           <input type="text" id="qaDemanda" placeholder="O que o cidadão está pedindo? Ex.: Tapa-buraco na Rua Major Gote">
         </div>
-        <button class="btn btn--primary" id="qaDemandaBtn">Continuar</button>
+        <button class="btn btn--primary" id="qaDemandaBtn">Nova demanda</button>
       </div>
 
       <div class="toolbar">
@@ -2386,7 +2842,31 @@ body.is-locked{overflow:hidden}
 
     <!-- ============ APOIADORES ============ -->
     <section class="view" id="view-apoiadores">
-      <div class="toolbar">
+      <!-- o retrato da base: clique num cartão para filtrar a lista -->
+      <div class="stats stats--click" id="apoKpis"></div>
+      <div class="cols cols--iguais">
+        <div class="panel panel--rosca">
+          <header class="panel__head"><div><h3>Mulheres e homens</h3><p id="apoSexoSub">Divisão da base</p></div></header>
+          <div class="rosca" id="apoRosca"></div>
+          <ul class="rosca__legenda" id="apoRoscaLeg"></ul>
+        </div>
+        <div class="panel">
+          <header class="panel__head"><div><h3>Quem é quem na base</h3><p>Por tipo de contato</p></div></header>
+          <div class="barchart" id="apoTipos"></div>
+        </div>
+      </div>
+      <div class="cols cols--iguais">
+        <div class="panel">
+          <header class="panel__head"><div><h3>Onde está a base</h3><p>Bairros com mais contatos</p></div></header>
+          <div class="barchart" id="apoBairros"></div>
+        </div>
+        <div class="panel">
+          <header class="panel__head"><div><h3>Qualidade do cadastro</h3><p>O que ainda falta preencher</p></div></header>
+          <div class="barchart" id="apoCadastro"></div>
+        </div>
+      </div>
+
+      <div class="toolbar toolbar--sub">
         <div class="toolbar__filters">
           <label class="search"><i data-i="search"></i><input type="text" id="fApoioBusca" placeholder="Buscar apoiador por nome ou bairro…"></label>
           <select class="select" id="fApoioTipo">
@@ -2394,7 +2874,16 @@ body.is-locked{overflow:hidden}
             <option>Liderança</option>
             <option>Apoiador</option>
             <option>Voluntário</option>
+            <option>Associação / Entidade</option>
           </select>
+          <select class="select" id="fApoioSexo">
+            <option value="">Mulheres e homens</option>
+            <option value="F">Mulheres</option>
+            <option value="M">Homens</option>
+            <option value="?">Sem sexo informado</option>
+          </select>
+          <button class="btn-text" id="fApoioLimpar" hidden>Limpar filtros</button>
+          <span class="mat-count" id="apoCount"></span>
         </div>
         <button class="btn btn--primary" data-action="novo-apoiador"><i data-i="plus"></i>Cadastrar apoiador</button>
       </div>
@@ -2404,6 +2893,9 @@ body.is-locked{overflow:hidden}
 
     <!-- ============ AGENDA ============ -->
     <section class="view" id="view-agenda">
+      <!-- resumo da agenda: clique em cada cartão para abrir a vista -->
+      <div class="stats stats--click agkpis" id="agKpis"></div>
+
       <div class="cal">
 
         <!-- Linha de cima: o mês por extenso, as setas de navegação,
@@ -2617,15 +3109,54 @@ body.is-locked{overflow:hidden}
 
     <!-- ============ RELATÓRIOS ============ -->
     <section class="view" id="view-relatorios">
-      <div class="toolbar">
-        <div class="toolbar__filters"><h3 class="toolbar__title">Relatórios do mandato</h3></div>
+
+      <!-- escolha do período: atalhos à esquerda, datas no meio, PDF à direita -->
+      <div class="rel-topo">
+        <div class="seg" id="repAtalhos">
+          <button type="button" data-per="mes">Este mês</button>
+          <button type="button" data-per="ano" class="active">Este ano</button>
+          <button type="button" data-per="12m">12 meses</button>
+          <button type="button" data-per="tudo">Todo o mandato</button>
+        </div>
+        <div class="rel-datas">
+          <label>De<input type="date" id="repDe"></label>
+          <label>Até<input type="date" id="repAte"></label>
+        </div>
         <button class="btn btn--primary" id="btRelPdf"><i data-i="file"></i>Baixar relatório (PDF)</button>
       </div>
+      <p class="rel-resumo" id="repResumo"></p>
+
+      <!-- 1. atendimento ao cidadão -->
+      <div class="rep-sep rep-sep--primeira">
+        <h3>Atendimento ao cidadão</h3>
+        <p id="repSubAtend">O que chegou ao gabinete e o que foi resolvido</p>
+      </div>
       <div class="stats" id="repKpis"></div>
-      <div class="cols">
+      <div class="rel-grade">
         <div class="panel">
-          <header class="panel__head"><div><h3>Demandas por status</h3><p>Situação atual do atendimento</p></div></header>
-          <div class="barchart" id="chartStatus"></div>
+          <header class="panel__head"><div><h3>Demandas ao longo do tempo</h3><p id="repLinhaSub">Quantas chegaram em cada mês</p></div></header>
+          <div class="colchart" id="chartDemMes"></div>
+        </div>
+        <div class="panel panel--rosca">
+          <header class="panel__head"><div><h3>Andamento</h3><p>Situação no período</p></div></header>
+          <div class="rosca" id="repRosca"></div>
+          <ul class="rosca__legenda" id="repRoscaLeg"></ul>
+        </div>
+      </div>
+      <div class="cols cols--iguais">
+        <div class="panel">
+          <header class="panel__head"><div><h3>Onde o mandato atendeu</h3><p>Bairros com mais demandas</p></div></header>
+          <div class="barchart" id="chartBairrosRep"></div>
+        </div>
+        <div class="panel">
+          <header class="panel__head"><div><h3>Sobre o que pedem</h3><p>Temas mais frequentes</p></div></header>
+          <div class="barchart" id="chartTemas"></div>
+        </div>
+      </div>
+      <div class="cols cols--iguais">
+        <div class="panel">
+          <header class="panel__head"><div><h3>Para onde foram encaminhadas</h3><p>Setores acionados pelo gabinete</p></div></header>
+          <div class="barchart" id="chartSetores"></div>
         </div>
         <div class="panel">
           <header class="panel__head"><div><h3>Demandas por prioridade</h3><p>Distribuição de urgência</p></div></header>
@@ -2633,13 +3164,51 @@ body.is-locked{overflow:hidden}
         </div>
       </div>
 
-      <div class="rep-sep"><h3>Produção legislativa na Câmara</h3><p>Matérias apresentadas por José Luiz Borges Júnior — 2021 a 2026</p></div>
+      <!-- 2. agenda -->
+      <div class="rep-sep">
+        <h3>Agenda e presença</h3>
+        <p>Compromissos do mandato no período</p>
+      </div>
+      <div class="stats" id="repAgKpis"></div>
+      <div class="cols cols--iguais">
+        <div class="panel">
+          <header class="panel__head"><div><h3>Compromissos por mês</h3><p>Ritmo da agenda</p></div></header>
+          <div class="colchart" id="chartAgMes"></div>
+        </div>
+        <div class="panel">
+          <header class="panel__head"><div><h3>Onde o mandato esteve</h3><p>Locais mais frequentes</p></div></header>
+          <div class="barchart" id="chartLocais"></div>
+        </div>
+      </div>
+
+      <!-- 3. entregas -->
+      <div class="rep-sep">
+        <h3>Entregas do mandato</h3>
+        <p>Situação de hoje do funil — não depende do período escolhido</p>
+      </div>
+      <div class="stats" id="repProjKpis"></div>
+      <div class="cols cols--iguais">
+        <div class="panel">
+          <header class="panel__head"><div><h3>Entregas por etapa</h3><p>Onde cada uma está</p></div></header>
+          <div class="barchart" id="chartEtapas"></div>
+        </div>
+        <div class="panel">
+          <header class="panel__head"><div><h3>Base de apoio</h3><p>Como está a sua base hoje</p></div></header>
+          <div class="barchart" id="chartApoio"></div>
+        </div>
+      </div>
+
+      <!-- 4. produção legislativa -->
+      <div class="rep-sep">
+        <h3>Produção legislativa na Câmara</h3>
+        <p id="repLeisSub">Matérias apresentadas</p>
+      </div>
       <div class="stats" id="repLeisKpis"></div>
       <div class="panel">
         <header class="panel__head"><div><h3>Matérias por ano</h3><p>Volume de produção legislativa</p></div></header>
-        <div class="barchart" id="chartLeisAno"></div>
+        <div class="colchart" id="chartLeisAno"></div>
       </div>
-      <div class="cols">
+      <div class="cols cols--iguais">
         <div class="panel">
           <header class="panel__head"><div><h3>Matérias por tipo</h3><p>Indicações, projetos e mais</p></div></header>
           <div class="barchart" id="chartLeisTipo"></div>
@@ -2938,6 +3507,20 @@ body.is-locked{overflow:hidden}
 
       <label class="field">Prioridade<select name="prioridade"><option value="urgente">Urgente</option><option value="alta">Alta</option><option value="media" selected>Média</option><option value="baixa">Baixa</option></select></label>
       <label class="field">Status<select name="status"><option value="pendente" selected>Pendente</option><option value="andamento">Em andamento</option><option value="concluida">Concluída</option></select></label>
+
+      <!-- fotos, vídeos e documentos da demanda -->
+      <div class="field field--full">
+        <label for="demAnexoInput">Anexos <small>(fotos, vídeos e documentos)</small></label>
+        <div class="anexos">
+          <label class="anexos__solta" for="demAnexoInput">
+            <i data-i="plus"></i>
+            <span><b>Escolher arquivos</b><small id="demAnexoDica">Foto do local, vídeo, ofício, PDF… até 50 MB cada</small></span>
+          </label>
+          <input type="file" id="demAnexoInput" multiple hidden
+                 accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt,.csv">
+          <ul class="anexos__lista" id="demAnexoLista"></ul>
+        </div>
+      </div>
       <div class="form__actions"><button type="button" class="btn btn--ghost" data-close>Cancelar</button><button type="submit" class="btn btn--primary">Salvar demanda</button></div>
     </form>
   </div>
@@ -3035,14 +3618,18 @@ body.is-locked{overflow:hidden}
 <!-- ===== MODAL: NOVO APOIADOR ===== -->
 <div class="modal" id="modal-apoiador">
   <div class="modal__box">
-    <header class="modal__head"><h3>Cadastrar apoiador</h3><button class="modal__x" data-close><i data-i="close"></i></button></header>
+    <header class="modal__head"><h3 id="apoiadorModalTitulo">Cadastrar apoiador</h3><button class="modal__x" data-close><i data-i="close"></i></button></header>
     <form class="form" id="formApoiador">
       <label class="field field--full">Nome completo<input name="nome" required placeholder="Nome do apoiador"></label>
       <label class="field">Telefone / WhatsApp<input name="telefone" required placeholder="(00) 00000-0000"></label>
-      <label class="field">Tipo<select name="tipo"><option>Liderança</option><option selected>Apoiador</option><option>Voluntário</option></select></label>
+      <label class="field">Tipo<select name="tipo"><option>Liderança</option><option selected>Apoiador</option><option>Voluntário</option><option>Associação / Entidade</option></select></label>
+      <label class="field">Sexo<select name="sexo"><option value="">Não informado</option><option value="F">Feminino</option><option value="M">Masculino</option></select></label>
       <label class="field">Bairro<input name="bairro" list="bairrosList" required placeholder="Digite ou escolha o bairro" autocomplete="off"></label>
       <label class="field">Cidade<input name="cidade" required placeholder="a cidade do gabinete"></label>
-      <div class="form__actions"><button type="button" class="btn btn--ghost" data-close>Cancelar</button><button type="submit" class="btn btn--primary">Salvar apoiador</button></div>
+      <label class="field field--full">Endereço completo <small>(opcional)</small><input name="endereco" placeholder="Rua, número, complemento"></label>
+      <label class="check field--full"><input type="checkbox" name="militante"><span>É militante do mandato</span></label>
+      <label class="field field--full">Observações <small>(quem é a pessoa, como chegou ao gabinete, o que pede)</small><textarea name="observacao" rows="3" placeholder="Ex.: presidente da associação de moradores; procura o gabinete desde 2022 por causa da creche do bairro."></textarea></label>
+      <div class="form__actions"><button type="button" class="btn btn--ghost" data-close>Cancelar</button><button type="submit" class="btn btn--primary" id="apoiadorModalSalvar">Salvar apoiador</button></div>
     </form>
   </div>
 </div>
@@ -3073,6 +3660,7 @@ body.is-locked{overflow:hidden}
         <label class="field">Número do projeto <small>(opcional)</small><input id="projNumero" placeholder="deixe em branco para ____"></label>
         <label class="field field--full">Ementa<textarea id="projEmenta" rows="3"></textarea></label>
         <p class="field-hint field--full" id="projOrigem"></p>
+        <div class="field--full" id="projAvisos" hidden></div>
       </div>
       <div class="proj__previa" id="projPrevia"></div>
       <p class="proj__aviso">
@@ -3090,6 +3678,21 @@ body.is-locked{overflow:hidden}
 </div>
 
 <!-- ===== MODAL: DETALHES / EDITAR DEMANDA ===== -->
+<!-- ===== MODAL: VER O ANEXO ===== -->
+<div class="modal" id="modal-anexo">
+  <div class="modal__box modal__box--larga">
+    <header class="modal__head">
+      <h3 id="anexoTitulo">Anexo</h3>
+      <button class="modal__x" data-close><i data-i="close"></i></button>
+    </header>
+    <div class="anexo-ver" id="anexoVer"></div>
+    <div class="form__actions">
+      <button type="button" class="btn btn--ghost" data-close>Fechar</button>
+      <button type="button" class="btn btn--primary" id="anexoBaixarBt"><i data-i="file"></i>Baixar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="modal-detalhe">
   <div class="modal__box">
     <header class="modal__head"><h3>Detalhes da demanda</h3><button class="modal__x" data-close><i data-i="close"></i></button></header>
@@ -3118,6 +3721,18 @@ body.is-locked{overflow:hidden}
           <input class="select" type="date" id="detEnviada"></div>
         <div class="det__field"><label>Realizado em</label>
           <input class="select" type="date" id="detRealizada"></div>
+      </div>
+
+      <div class="det__field det__field--full">
+        <label>Anexos <small>(fotos, vídeos e documentos)</small></label>
+        <div class="anexos">
+          <label class="anexos__solta anexos__solta--fina" for="detAnexoInput">
+            <i data-i="plus"></i><span><b>Anexar arquivo</b></span>
+          </label>
+          <input type="file" id="detAnexoInput" multiple hidden
+                 accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt,.csv">
+          <ul class="anexos__lista" id="detAnexoLista"></ul>
+        </div>
       </div>
 
       <div class="det__field det__field--full">
@@ -3613,6 +4228,7 @@ function rodarDetector(ideia){
     const v=veredito(r.length?r[0].score:0);
     box.innerHTML=`
       <div class="panel">
+        ${oQueFoiConferido(ideia)}
         <div class="vered vered--${v.cor}">
           <strong>${v.titulo}</strong>
           <p>${v.texto}</p>
@@ -3832,6 +4448,27 @@ function prepararSugestoes(){
 }
 
 /* O convite para transformar a ideia em projeto, embaixo do veredito. */
+/* O que foi conferido, escrito por extenso logo acima do veredito.
+   A ideia costuma chegar de outra tela (um clique em "conferir em
+   Patos"), e aí o campo de busca fica com o texto cortado: sem este
+   bloco, o "Nada parecido no acervo" parecia solto, sem dizer de qual
+   projeto está falando. */
+function oQueFoiConferido(ideia){
+  const texto = String(ideia||'').trim().replace(/\s+/g,' ');
+  if(!texto) return '';
+  const s = sugestaoDaIdeia(ideia);
+  const origem = s
+    ? `<small class="conferido__origem">Ideia de ${esc(s.cidade)}/${esc(s.uf)} — `
+      + `<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.tipo)} nº ${esc(String(s.numero))}/${s.ano}</a>`
+      + `, já aprovada em ${s.nCidades} município${s.nCidades>1?'s':''}.</small>`
+    : '';
+  return `<div class="conferido">
+    <span class="conferido__rot"><i data-i="search"></i>Projeto conferido</span>
+    <p class="conferido__ementa">${esc(texto)}</p>
+    ${origem}
+  </div>`;
+}
+
 function convideApresentar(ideia){
   const s = sugestaoDaIdeia(ideia);
   const ementa = esc(String(ideia).trim().replace(/\s+/g,' ')).replace(/"/g,'&quot;');
@@ -3975,8 +4612,8 @@ function lerCacheLocal(){
 /* ===== COLUNAS QUE VÃO PARA O BANCO ================================ */
 const COLUNAS = {
   demandas:   ['id','titulo','solicitante','telefone','endereco','bairro','cidade','categoria','prioridade',
-               'status','data','canal','protocolo','meio','indicacao','enviada','respondida','resposta','lat','lon'],
-  apoiadores: ['id','nome','tipo','telefone','bairro','cidade','nasc'],
+               'status','data','canal','protocolo','meio','indicacao','enviada','respondida','resposta','lat','lon','anexos'],
+  apoiadores: ['id','nome','tipo','telefone','bairro','cidade','nasc','endereco','militante','observacao','sexo'],
   eventos:    ['id','titulo','data','hora','local','tipo','convidados'],
   assessores: ['id','nome','funcao','telefone','email'],
   projetos:   ['id','titulo','resumo','etapa','prog','prioridade','resp','bairro','parceiro','contato','prazo','historico'],
@@ -3985,6 +4622,7 @@ const COLUNAS = {
 function paraBanco(tabela, obj){
   const linha = {};
   COLUNAS[tabela].forEach(c => { if(obj[c] !== undefined) linha[c] = obj[c]; });
+  if(tabela === 'demandas') linha.anexos     = obj.anexos     || [];
   if(tabela === 'eventos')  linha.convidados = obj.convidados || [];
   if(tabela === 'projetos') linha.historico  = obj.historico  || [];
   linha.atualizado_em = new Date().toISOString();
@@ -5133,6 +5771,102 @@ document.querySelectorAll('.papel__op').forEach(b => {
   });
 });
 
+
+/* ===== ANEXOS DAS DEMANDAS ==========================================
+   Foto, vídeo ou documento preso a uma demanda. Com banco online, o
+   arquivo vai para o bucket 'anexos' do Supabase e todo o gabinete
+   enxerga. Em modo local não há servidor nenhum, então ele fica no
+   IndexedDB deste navegador — serve para trabalhar, mas não atravessa
+   para outro aparelho, e a tela avisa isso.
+   ================================================================== */
+const ANEXO_MAX = 50 * 1024 * 1024;          // 50 MB, o teto do bucket
+const ANEXO_BUCKET = 'anexos';
+const IDB_NOME = DB_KEY + ':arquivos';
+
+function idbAbrir(){
+  return new Promise((ok, erro)=>{
+    const req = indexedDB.open(IDB_NOME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('arquivos');
+    req.onsuccess = () => ok(req.result);
+    req.onerror   = () => erro(req.error);
+  });
+}
+function idbOperar(modo, fn){
+  return idbAbrir().then(db => new Promise((ok, erro)=>{
+    const tx = db.transaction('arquivos', modo);
+    const req = fn(tx.objectStore('arquivos'));
+    req.onsuccess = () => ok(req.result);
+    req.onerror   = () => erro(req.error);
+  }));
+}
+
+/* Nome de arquivo seguro: o Storage recusa acento e espaço no caminho. */
+function anexoCaminho(demandaId, nome){
+  const ext = (nome.match(/\.[a-z0-9]{1,8}$/i) || [''])[0].toLowerCase();
+  return `${gabineteId || 'local'}/${demandaId}/${novoId()}${ext}`;
+}
+
+/* Sobe um arquivo e devolve a ficha dele, ou lança o motivo da recusa. */
+async function anexoSubir(file, demandaId){
+  if(file.size > ANEXO_MAX) throw new Error(`"${file.name}" tem mais de 50 MB.`);
+  const caminho = anexoCaminho(demandaId, file.name);
+  const ficha = {id:novoId(), nome:file.name, tipo:file.type||'application/octet-stream',
+                 tam:file.size, caminho};
+  if(ONLINE && usuario){
+    const { error } = await sb.storage.from(ANEXO_BUCKET)
+      .upload(caminho, file, {contentType: ficha.tipo, upsert:false});
+    if(error) throw new Error(error.message || 'Não foi possível enviar o arquivo.');
+  } else {
+    ficha.local = true;
+    await idbOperar('readwrite', st => st.put(file, caminho));
+  }
+  return ficha;
+}
+
+/* Endereço para ver ou baixar. No banco online é uma URL assinada que
+   vence em uma hora; em modo local é um blob deste navegador. */
+async function anexoUrl(a){
+  if(a.local || !ONLINE || !usuario){
+    const blob = await idbOperar('readonly', st => st.get(a.caminho));
+    return blob ? URL.createObjectURL(blob) : null;
+  }
+  const { data, error } = await sb.storage.from(ANEXO_BUCKET).createSignedUrl(a.caminho, 3600);
+  if(error) return null;
+  return data.signedUrl;
+}
+
+async function anexoApagar(a){
+  try{
+    if(a.local || !ONLINE || !usuario) await idbOperar('readwrite', st => st.delete(a.caminho));
+    else await sb.storage.from(ANEXO_BUCKET).remove([a.caminho]);
+  }catch(e){ /* o arquivo pode já não existir; a ficha sai do mesmo jeito */ }
+}
+
+/* O arquivo em si, para mostrar na tela ou salvar no computador. */
+async function anexoBlob(a){
+  if(a.local || !ONLINE || !usuario) return await idbOperar('readonly', st => st.get(a.caminho));
+  const { data, error } = await sb.storage.from(ANEXO_BUCKET).download(a.caminho);
+  return error ? null : data;
+}
+
+/* Salvar no computador com o nome original, e não com o nome sorteado
+   que o arquivo tem lá dentro do bucket. */
+async function anexoBaixar(a){
+  const blob = await anexoBlob(a);
+  if(!blob) return false;
+  const url = URL.createObjectURL(blob);
+  const el = document.createElement('a');
+  el.href = url; el.download = a.nome || 'anexo';
+  document.body.appendChild(el); el.click(); el.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  return true;
+}
+
+/* Ao excluir a demanda, os arquivos dela vão junto. */
+async function anexosApagarTodos(lista){
+  for(const a of (lista||[])) await anexoApagar(a);
+}
+
 /* ===== ÍCONES (stroke SVG -> CSS mask) ===== */
 const P = {
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z',
@@ -5164,7 +5898,8 @@ const P = {
   'chevron-right':'M9 18l6-6-6-6',
   clock:'M12 12m-10 0a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l4 2',
   list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
-  filter:'M22 3H2l8 9.5V19l4 2v-8.5z'
+  filter:'M22 3H2l8 9.5V19l4 2v-8.5z',
+  pencil:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'
 };
 function svg(d){
   return `data:image/svg+xml;utf8,`+encodeURIComponent(
@@ -5283,6 +6018,204 @@ const AVA = ['#009B3A','#0B2E6B','#a9820a','#0b7a37','#1e4fb0'];
    Mora em dados.js: salva no banco online (Supabase) quando configurado,
    e sempre mantém um espelho no navegador para abrir rápido e offline. */
 
+
+/* ===== O PAINEL QUE GIRA ==================================================
+   No lugar da rosca sozinha: um painel com várias vistas do dia — quem
+   faz aniversário, o que está marcado, o que está atrasado, que projeto
+   de lei dá para apresentar — que troca sozinha de tempos em tempos.
+   Clicar numa aba fixa aquela vista: a partir daí quem manda é a pessoa.
+   ========================================================================= */
+let radarAba = 'hoje';
+let radarGiro = null;
+let radarFixado = false;
+
+const radarDiasPt = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+
+/* Tudo que o painel precisa saber, calculado uma vez por desenho. */
+function radarDados(){
+  const hoje = hojeISO(0);
+  const em7  = hojeISO(7);
+  const aniversariantes = apoiadores.filter(a=>a.nasc).map(a=>({...a, ...diasAte(a.nasc)}))
+    .filter(a=>a.dias<=7).sort((a,b)=>a.dias-b.dias);
+  const hojeEv = eventos.filter(e=>e.data===hoje).sort((a,b)=>String(a.hora).localeCompare(String(b.hora)));
+  const semanaEv = eventos.filter(e=>e.data>hoje && e.data<=em7).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+  const urgentes = demandas.filter(d=>d.prioridade==='urgente' && d.status!=='concluida')
+    .sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  const paradas = demandas.filter(d=>d.status==='pendente')
+    .sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  const atrasadas = projetos.filter(p=>p.prazo && p.prazo<hoje && p.etapa!=='entregue')
+    .sort((a,b)=>String(a.prazo).localeCompare(String(b.prazo)));
+  return {hoje, aniversariantes, hojeEv, semanaEv, urgentes, paradas, atrasadas};
+}
+
+/* As abas existentes agora, com o número que cada uma tem para mostrar. */
+function radarAbasLista(D){
+  const abas = [
+    {id:'hoje',    rot:'Hoje',          n:null},
+    {id:'niver',   rot:'Aniversários',  n:D.aniversariantes.filter(a=>a.dias===0).length},
+    {id:'agenda',  rot:'Agenda',        n:D.hojeEv.length},
+    {id:'fazer',   rot:'A fazer',       n:D.urgentes.length + D.atrasadas.length}
+  ];
+  if(temAcervo()) abas.push({id:'ideias', rot:'Oportunidades', n:null});
+  abas.push({id:'rosca', rot:'Andamento', n:null});
+  return abas;
+}
+
+function radarVazio(ico, texto){
+  return `<div class="radar__vazio"><i data-i="${ico}"></i><p>${escapaHtml(texto)}</p></div>`;
+}
+
+function radarLinha({ico, cor='green', titulo, sub, valor='', go='', acao=''}){
+  const attr = go ? `data-go="${go}"` : acao;
+  return `<a href="#" class="radar__item" ${attr}>
+    <span class="radar__ico radar__ico--${cor}"><i data-i="${ico}"></i></span>
+    <span class="radar__txt"><b>${escapaHtml(titulo)}</b><small>${escapaHtml(sub)}</small></span>
+    ${valor!=='' ? `<span class="radar__n">${escapaHtml(String(valor))}</span>` : '<i data-i="right" class="radar__seta"></i>'}
+  </a>`;
+}
+
+function radarConteudo(aba, D){
+  if(aba==='hoje'){
+    const niverHoje = D.aniversariantes.filter(a=>a.dias===0).length;
+    const linhas=[];
+    linhas.push(radarLinha({ico:'cake', cor:'gold', titulo:'Aniversariantes de hoje',
+      sub: niverHoje ? D.aniversariantes.filter(a=>a.dias===0).map(a=>a.nome).slice(0,2).join(', ') : 'Ninguém da base faz hoje',
+      valor:niverHoje, go:'aniversarios'}));
+    linhas.push(radarLinha({ico:'calendar', cor:'blue', titulo:'Compromissos de hoje',
+      sub: D.hojeEv.length ? `${D.hojeEv[0].hora} · ${D.hojeEv[0].titulo}` : 'Agenda livre',
+      valor:D.hojeEv.length, go:'agenda'}));
+    linhas.push(radarLinha({ico:'bell', cor:'gold', titulo:'Demandas urgentes em aberto',
+      sub: D.urgentes.length ? `A mais antiga é de ${fmtDataBR(D.urgentes[0].data)}` : 'Nenhuma urgência parada',
+      valor:D.urgentes.length, go:'demandas'}));
+    linhas.push(radarLinha({ico:'target', cor:'green', titulo:'Entregas fora do prazo',
+      sub: D.atrasadas.length ? D.atrasadas[0].titulo : 'Tudo dentro do prazo',
+      valor:D.atrasadas.length, go:'projetos'}));
+    return linhas.join('');
+  }
+
+  if(aba==='niver'){
+    if(!D.aniversariantes.length) return radarVazio('cake','Ninguém da base faz aniversário nos próximos sete dias.');
+    return D.aniversariantes.slice(0,4).map(a=>{
+      const tel=(a.telefone||'').replace(/\D/g,'');
+      const quando = a.dias===0 ? 'Hoje 🎉' : a.dias===1 ? 'Amanhã' : `Em ${a.dias} dias`;
+      const zap = tel.length>=10
+        ? `<a class="radar__zap" href="https://wa.me/55${tel}" target="_blank" rel="noopener">Parabenizar</a>`
+        : '';
+      return `<div class="radar__item radar__item--estatico">
+        <span class="radar__ico radar__ico--gold"><i data-i="cake"></i></span>
+        <span class="radar__txt"><b>${escapaHtml(a.nome)}</b><small>${escapaHtml(quando)} · ${a.idade} anos${a.bairro?' · '+escapaHtml(a.bairro):''}</small></span>
+        ${zap}</div>`;
+    }).join('');
+  }
+
+  if(aba==='agenda'){
+    const lista = D.hojeEv.length ? D.hojeEv : D.semanaEv;
+    if(!lista.length) return radarVazio('calendar','Nada marcado para hoje nem para os próximos sete dias.');
+    const titulo = D.hojeEv.length ? '' : '<p class="radar__nota">Nada hoje — estes são os próximos dias:</p>';
+    return titulo + lista.slice(0,4).map(e=>{
+      const d=new Date(e.data+'T00:00:00');
+      const quando = e.data===D.hoje ? e.hora : `${radarDiasPt[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} · ${e.hora}`;
+      return radarLinha({ico:'clock', cor:'blue', titulo:e.titulo,
+        sub:[quando, e.local].filter(Boolean).join(' · '), go:'agenda'});
+    }).join('');
+  }
+
+  if(aba==='fazer'){
+    const itens=[];
+    const jaListadas=new Set();                 // uma demanda não aparece duas vezes
+    D.urgentes.slice(0,2).forEach(d=>jaListadas.add(d.id));
+    D.urgentes.slice(0,2).forEach(d=>itens.push(radarLinha({ico:'bell', cor:'gold',
+      titulo:d.titulo, sub:`Urgente · ${[d.bairro, fmtDataBR(d.data)].filter(Boolean).join(' · ')}`,
+      acao:`data-detalhe="${escapaHtml(d.id)}"`})));
+    D.atrasadas.slice(0,2).forEach(p=>itens.push(radarLinha({ico:'target', cor:'green',
+      titulo:p.titulo, sub:`Entrega vencida em ${fmtDataBR(p.prazo)}`, go:'projetos'})));
+    const paradas=D.paradas.filter(d=>!jaListadas.has(d.id));
+    if(itens.length<4) paradas.slice(0,4-itens.length).forEach(d=>itens.push(radarLinha({ico:'file', cor:'blue',
+      titulo:d.titulo, sub:`Pendente desde ${fmtDataBR(d.data)}`,
+      acao:`data-detalhe="${escapaHtml(d.id)}"`})));
+    if(!itens.length) return radarVazio('target','Nada atrasado e nenhuma urgência parada. Dia tranquilo.');
+    return itens.join('');
+  }
+
+  if(aba==='ideias'){
+    if(typeof SUGESTOES === 'undefined') return `<p class="radar__nota">Buscando ideias de projetos…</p>`;
+    const ja = new Set((typeof MATERIAS!=='undefined'?MATERIAS:[]).map(m=>(m.ementa||'').slice(0,40).toLowerCase()));
+    const top = SUGESTOES.filter(s=>!ja.has((s.ementa||'').slice(0,40).toLowerCase()))
+      .sort((a,b)=>b.forca-a.forca).slice(0,3);
+    if(!top.length) return radarVazio('scale','Sem ideias novas no momento.');
+    return `<p class="radar__nota">Leis que já pegaram em outras câmaras e não existem aqui:</p>`
+      + top.map(s=>{
+      const i = SUGESTOES.indexOf(s);
+      return `<div class="radar__item radar__item--estatico radar__item--ideia">
+        <span class="radar__ico radar__ico--blue"><i data-i="scale"></i></span>
+        <span class="radar__txt"><b>${escapaHtml(s.ementa.slice(0,90))}${s.ementa.length>90?'…':''}</b>
+          <small>${s.nCidades} ${s.nCidades===1?'cidade já tem':'cidades já têm'} · ${escapaHtml(s.tema||'')}</small></span>
+        <button type="button" class="radar__zap" data-apresentar="${i}">Apresentar</button>
+      </div>`;
+    }).join('');
+  }
+
+  /* rosca */
+  return `<div class="rosca" id="dashRosca"></div><ul class="rosca__legenda" id="dashRoscaLegenda"></ul>`;
+}
+
+const RADAR_SUB = {
+  hoje:'O que pede atenção agora', niver:'Quem faz aniversário esta semana',
+  agenda:'Os próximos compromissos', fazer:'O que está esperando você',
+  ideias:'Projetos de lei que dá para apresentar', rosca:'Situação das demandas do gabinete'
+};
+
+function renderRadar(){
+  const abasEl=document.getElementById('radarAbas'), corpo=document.getElementById('radarCorpo');
+  if(!abasEl || !corpo) return;
+  const D=radarDados();
+  const abas=radarAbasLista(D);
+  if(!abas.some(a=>a.id===radarAba)) radarAba='hoje';
+
+  abasEl.innerHTML=abas.map(a=>
+    `<button type="button" class="radar__aba${a.id===radarAba?' is-on':''}" data-radar="${a.id}"
+       role="tab" aria-selected="${a.id===radarAba}">${escapaHtml(a.rot)}${
+       a.n ? `<span class="radar__selo">${a.n}</span>` : ''}</button>`).join('');
+
+  corpo.innerHTML=radarConteudo(radarAba, D);
+  if(radarAba==='rosca') renderRosca();
+  document.getElementById('radarSub').textContent=RADAR_SUB[radarAba]||'';
+  paintIcons(document.getElementById('radarAbas').parentElement);
+
+  /* as ideias moram no pacote pesado da Inteligência Legislativa */
+  if(radarAba==='ideias' && typeof SUGESTOES === 'undefined'){
+    carregarPacote('legis').then(()=>{ if(radarAba==='ideias') renderRadar(); }).catch(()=>{
+      corpo.innerHTML=radarVazio('scale','Não consegui buscar as ideias agora.');
+      paintIcons(corpo);
+    });
+  }
+}
+
+/* A troca sozinha, de nove em nove segundos, só enquanto o painel está à
+   vista e ninguém está com o mouse em cima. Um clique em qualquer aba
+   encerra o rodízio — a pessoa assumiu o volante. */
+function radarGirar(ligar){
+  clearInterval(radarGiro); radarGiro=null;
+  if(!ligar || radarFixado) return;
+  radarGiro=setInterval(()=>{
+    const cartao=document.querySelector('.dcard--radar');
+    if(!cartao || !document.getElementById('view-dashboard').classList.contains('is-visible')) return;
+    if(cartao.matches(':hover') || cartao.contains(document.activeElement)) return;
+    if(document.hidden) return;
+    const abas=radarAbasLista(radarDados()).map(a=>a.id);
+    radarAba=abas[(abas.indexOf(radarAba)+1) % abas.length];
+    renderRadar();
+  }, 9000);
+}
+
+document.addEventListener('click', e=>{
+  const b=e.target.closest('[data-radar]');
+  if(!b) return;
+  e.preventDefault();
+  radarAba=b.dataset.radar; radarFixado=true; radarGirar(false);
+  renderRadar();
+});
+
 /* ===== RENDER: DASHBOARD ===== */
 function renderDash(){
   renderBanners();
@@ -5303,7 +6236,8 @@ function renderDash(){
   const subAss = document.getElementById('kpiAssessoresSub');
   if(subAss) subAss.textContent = assessores.length === 1 ? 'pessoa na equipe' : 'pessoas na equipe';
   renderMiniCal();
-  renderRosca();
+  renderRadar();
+  radarGirar(true);
 
   const dd = document.getElementById('dashDemandas');
   dd.innerHTML = demandas.slice(0,4).map(d=>{
@@ -5387,6 +6321,23 @@ const horaDeBr = br => { const m=/(\d{2}):(\d{2})/.exec(br||'');             ret
 const hojeIsoBR = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const horaAgora = () => { const d=new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
 
+/* ===== CARTÃO DE NÚMERO ==================================================
+   Um só desenho para todas as telas, igual ao dos cartões do painel:
+   ícone colorido e título em cima, número grande no meio, uma linha de
+   apoio embaixo. Antes cada tela montava o seu na mão, e elas foram
+   ficando diferentes entre si.
+   ======================================================================== */
+function statCard({ico, cor='green', titulo, valor, pe='', attrs='', classe=''}){
+  return `<article class="stat${classe?' '+classe:''}"${attrs?' '+attrs:''}>
+    <header class="stat__top">
+      <span class="stat__ico stat__ico--${cor}"><i data-i="${ico}"></i></span>
+      <h3 class="stat__tit">${escapaHtml(String(titulo))}</h3>
+    </header>
+    <strong class="stat__num">${escapaHtml(String(valor))}</strong>
+    ${pe?`<em class="stat__pe">${escapaHtml(String(pe))}</em>`:''}
+  </article>`;
+}
+
 /* ===== RENDER: DEMANDAS ===== */
 function renderDemandas(){
   const q=(document.getElementById('fDemandaBusca').value||'').toLowerCase();
@@ -5404,11 +6355,11 @@ function renderDemandas(){
     ['bell','amber','Pendentes',c.pendente,'pendente','Aguardando início'],
     ['target','blue','Em andamento',c.andamento,'andamento','Sendo resolvidas'],
     ['users','green','Concluídas',c.concluida,'concluida','Já atendidas']
-  ].map(([ic,cor,lb,v,st,tr])=>`<article class="stat ${st&&fs===st?'is-on':''}" data-fstatus="${st}">
-      <div class="stat__ico stat__ico--${cor==='amber'?'gold':cor}"><i data-i="${ic}"></i></div>
-      <div class="stat__info"><span>${lb}</span><strong>${v}</strong></div>
-      ${tr?`<em class="stat__trend">${tr}</em>`:`<em class="stat__trend">${c.urgente} urgente(s) em aberto</em>`}
-    </article>`).join('');
+  ].map(([ic,cor,lb,v,st,tr])=>statCard({
+      ico:ic, cor:cor==='amber'?'gold':cor, titulo:lb, valor:v,
+      pe: tr || `${c.urgente} urgente(s) em aberto`,
+      classe: st&&fs===st?'is-on':'', attrs:`data-fstatus="${st}"`
+    })).join('');
   paintIcons(document.getElementById('demKpis'));
 
   const list=demandas.filter(d=>
@@ -5423,7 +6374,9 @@ function renderDemandas(){
   tb.innerHTML=list.map((d,i)=>{
     const s=STAT[d.status], p=PRIO[d.prioridade];
     const quem=[d.solicitante, d.categoria].filter(Boolean).join(' · ');
-    return `<tr class="row-click" data-detalhe="${escapaHtml(d.id)}"><td class="td-title"><b>${escapaHtml(d.titulo)}</b><span>${escapaHtml(quem)||'—'}</span></td>
+    const nAnexos=(d.anexos||[]).length;
+    const selo=nAnexos?` <span class="clipe" title="${nAnexos} ${nAnexos===1?'anexo':'anexos'}"><i data-i="file"></i>${nAnexos}</span>`:'';
+    return `<tr class="row-click" data-detalhe="${escapaHtml(d.id)}"><td class="td-title"><b>${escapaHtml(d.titulo)}</b><span>${escapaHtml(quem)||'—'}${selo}</span></td>
       <td class="td-local">${d.endereco?`<b>${escapaHtml(d.endereco)}</b>`:''}${escapaHtml(d.bairro)||'Sem bairro'}${d.bairro&&cidadeDe(d)?', '+escapaHtml(cidadeDe(d)):''}</td>
       <td class="td-setor">${d.canal?`<b>${escapaHtml(d.canal)}</b>`:'<b>—</b>'}${d.protocolo?`<span>nº ${escapaHtml(d.protocolo)}</span>`:''}</td>
       <td><span class="tag tag--${p.c}">${p.t}</span></td>
@@ -5468,24 +6421,159 @@ function preencherTemas(){
   if(dc) dc.innerHTML=juntar(SETORES_PADRAO,setores).map(t=>`<option value="${escapaHtml(t)}">`).join('');
 }
 
+/* ===== O RETRATO DA BASE DE APOIADORES ===================================
+   A tela mostrava só a lista. Agora mostra também quem são: quantas
+   pessoas, quantas mulheres e homens, quantas associações, onde moram e
+   o que ainda falta preencher no cadastro.
+
+   Sobre sexo: o campo é preenchido no cadastro. Para a base que já
+   existe (centenas de contatos antigos, cadastrados sem esse campo), o
+   sistema ARRISCA um palpite pelo primeiro nome, e a tela diz quantos
+   são palpite. Palpite erra — por isso ele nunca sobrescreve o que foi
+   informado, e some assim que alguém preenche o campo de verdade.
+   ========================================================================= */
+const NOMES_F = new Set(['maria','ana','cida','aparecida','lucia','luzia','rita','sandra','simone','vera',
+ 'carmen','carme','elza','eliane','edna','irene','ines','isabel','jurema','marlene','neusa','rosa','rose',
+ 'solange','sonia','tereza','teresa','vanda','zilda','beatriz','carol','caroline','cris','cristina','daniele',
+ 'danielle','debora','elaine','fatima','gabriele','helena','iris','joana','juliana','karen','kelly','leticia',
+ 'lis','lorena','luana','marcia','mariana','michele','michelle','monica','nair','noemi','patricia','paula',
+ 'priscila','raquel','regina','renata','roberta','rosana','rosangela','sara','silvana','silvia','sueli',
+ 'tatiana','valeria','vanessa','vilma','viviane','consuelo','dalva','divina','geni','nilza','odete','terezinha',
+ 'eleusa','iracema','ivone','lourdes','marta','miriam','neide','rosalia','zenaide','agda','adriana','alice']);
+const NOMES_M = new Set(['jose','joao','antonio','francisco','carlos','paulo','pedro','lucas','luiz','luis',
+ 'marcos','gabriel','rafael','daniel','marcelo','bruno','eduardo','felipe','raimundo','rodrigo','manoel',
+ 'joel','geovane','delmar','clesio','caio','gilson','cassio','thiago','tiao','tiaozinho','sergio','ricardo',
+ 'fernando','andre','alexandre','fabio','leonardo','gustavo','jorge','julio','mario','nelson','osvaldo',
+ 'otavio','renato','roberto','ronaldo','samuel','saulo','sebastiao','silvio','valter','walter','wesley',
+ 'wilson','vitor','victor','adilson','ademir','aguinaldo','altair','anderson','arlindo','benedito','celso',
+ 'cicero','claudio','cleber','denis','diego','edson','elias','elton','emerson','evandro','everton','flavio',
+ 'genivaldo','geraldo','gilmar','hugo','isaias','ivan','jair','jaime','jefferson','joaquim','juvenal','kleber',
+ 'lauro','leandro','lindomar','lourival','mauricio','mauro','moacir','natanael','nilson','odair','osmar',
+ 'reginaldo','robson','rogerio','ronan','rui','tarcisio','valdir','vanderlei','vicente','waldir','wagner']);
+
+const semAcentoBase = t => (t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+/* 'F', 'M' ou '' — e o segundo valor diz se foi palpite. */
+function sexoDoApoiador(a){
+  if(a.sexo==='F' || a.sexo==='M') return [a.sexo, false];
+  if(ehEntidade(a)) return ['', false];
+  const primeiro = semAcentoBase(a.nome).trim().split(/\s+/)[0] || '';
+  if(NOMES_F.has(primeiro)) return ['F', true];
+  if(NOMES_M.has(primeiro)) return ['M', true];
+  /* o resto vai pela terminação, que acerta a maioria dos nomes do país */
+  if(/(a|ia|ina|ane|elle|ete)$/.test(primeiro) && !/(jose|dias|matias|elias|tobias|isaias)$/.test(primeiro)) return ['F', true];
+  if(/(o|os|or|el|son|ton|val|mar|ir|im|an|il)$/.test(primeiro)) return ['M', true];
+  return ['', false];
+}
+
+/* Associação, igreja, clube, escola… não é pessoa e fica fora da conta. */
+const ehEntidade = a => a.tipo==='Associação / Entidade';
+
+function renderApoioKpis(){
+  const box=document.getElementById('apoKpis'); if(!box) return;
+  const entidades = apoiadores.filter(ehEntidade);
+  const pessoas   = apoiadores.filter(a=>!ehEntidade(a));
+  let f=0, m=0, semSexo=0, palpites=0;
+  pessoas.forEach(a=>{
+    const [s, chutado] = sexoDoApoiador(a);
+    if(s==='F') f++; else if(s==='M') m++; else semSexo++;
+    if(s && chutado) palpites++;
+  });
+  const lid=apoiadores.filter(a=>a.tipo==='Liderança').length;
+  const vol=apoiadores.filter(a=>a.tipo==='Voluntário').length;
+  const mil=apoiadores.filter(a=>a.militante).length;
+  const fTipo=document.getElementById('fApoioTipo').value, fSexo=document.getElementById('fApoioSexo').value;
+
+  box.innerHTML=[
+    ['heart','green','Contatos na base',apoiadores.length,
+      `${pessoas.length} ${pessoas.length===1?'pessoa':'pessoas'} · ${entidades.length} ${entidades.length===1?'entidade':'entidades'}`, '', ''],
+    ['users','gold','Mulheres', f, pessoas.length?`${Math.round(f/pessoas.length*100)}% das pessoas`:'—', '', 'F'],
+    ['users','blue','Homens',   m, pessoas.length?`${Math.round(m/pessoas.length*100)}% das pessoas`:'—', '', 'M'],
+    ['target','green','Lideranças', lid, `${mil} militantes · ${vol} ${vol===1?'voluntário':'voluntários'}`, 'Liderança', '']
+  ].map(([ic,cor,lb,v,pe,tipo,sexo])=>statCard({
+      ico:ic, cor, titulo:lb, valor:v, pe,
+      classe: (tipo&&fTipo===tipo)||(sexo&&fSexo===sexo) ? 'is-on' : '',
+      attrs:`data-apofiltro="${tipo||''}" data-aposexo="${sexo||''}"`
+  })).join('');
+  paintIcons(box);
+
+  /* rosca de mulheres e homens */
+  document.getElementById('apoSexoSub').textContent = palpites
+    ? `${palpites} ${palpites===1?'deduzido':'deduzidos'} pelo primeiro nome — confirme no cadastro`
+    : 'Divisão da base, pelo cadastro';
+  drawDonut('apoRosca','apoRoscaLeg',[
+    {t:'Mulheres', n:f, cor:'#d98a15'},
+    {t:'Homens',   n:m, cor:'#0B2E6B'},
+    {t:'Sem informar', n:semSexo, cor:'#c3d3c8'}
+  ], 'mulheres');
+
+  drawBars('apoTipos', [
+    ['Lideranças', lid],
+    ['Apoiadores', apoiadores.filter(a=>a.tipo==='Apoiador').length],
+    ['Voluntários', vol],
+    ['Associações', entidades.length],
+    ['Militantes', mil]
+  ], 'green');
+
+  const porBairro={};
+  apoiadores.forEach(a=>{ const b=(a.bairro||'').trim()||'Sem bairro'; porBairro[b]=(porBairro[b]||0)+1; });
+  drawBars('apoBairros', Object.entries(porBairro).sort((a,b)=>b[1]-a[1]).slice(0,8), 'blue');
+
+  drawBars('apoCadastro', [
+    ['Com telefone', apoiadores.filter(a=>(a.telefone||'').trim()).length],
+    ['Com endereço', apoiadores.filter(a=>(a.endereco||'').trim()).length],
+    ['Com aniversário', apoiadores.filter(a=>a.nasc).length],
+    ['Com observação', apoiadores.filter(a=>(a.observacao||'').trim()).length],
+    ['Com sexo informado', apoiadores.filter(a=>a.sexo==='F'||a.sexo==='M').length]
+  ], 'gold');
+}
+
+/* clique nos cartões: filtra a lista embaixo */
+document.addEventListener('click', e=>{
+  const c=e.target.closest('[data-apofiltro]');
+  if(!c) return;
+  e.preventDefault();
+  const tipo=c.dataset.apofiltro, sexo=c.dataset.aposexo;
+  const fT=document.getElementById('fApoioTipo'), fS=document.getElementById('fApoioSexo');
+  if(tipo){ fT.value = fT.value===tipo ? '' : tipo; fS.value=''; }
+  else if(sexo){ fS.value = fS.value===sexo ? '' : sexo; fT.value=''; }
+  else { fT.value=''; fS.value=''; }
+  renderApoiadores();
+});
+
 /* ===== RENDER: APOIADORES ===== */
 function renderApoiadores(){
+  renderApoioKpis();
   const q=(document.getElementById('fApoioBusca').value||'').toLowerCase();
   const ft=document.getElementById('fApoioTipo').value;
+  const fs=document.getElementById('fApoioSexo').value;
   const list=apoiadores.filter(a=>
-    (!q || (a.nome+a.bairro+a.cidade).toLowerCase().includes(q)) && (!ft || a.tipo===ft));
+    (!q || (a.nome+a.bairro+a.cidade+(a.endereco||'')+(a.observacao||'')).toLowerCase().includes(q))
+    && (!ft || a.tipo===ft)
+    && (!fs || (fs==='?' ? !sexoDoApoiador(a)[0] : sexoDoApoiador(a)[0]===fs)));
+  const filtrando=!!(q||ft||fs);
+  document.getElementById('fApoioLimpar').hidden=!filtrando;
+  const cnt=document.getElementById('apoCount');
+  if(cnt) cnt.textContent = filtrando
+    ? `${list.length} de ${apoiadores.length}`
+    : `${apoiadores.length} ${apoiadores.length===1?'contato':'contatos'}`;
   const g=document.getElementById('gridApoiadores');
   g.innerHTML=list.map(a=>{
     const ini=a.nome.split(' ').slice(0,2).map(x=>x[0]).join('').toUpperCase();
     const col=AVA[a.nome.length%AVA.length];
-    const tag=a.tipo==='Liderança'?'green':a.tipo==='Voluntário'?'blue':'green-soft';
+    const tag=a.tipo==='Liderança'?'green':a.tipo==='Voluntário'?'blue':ehEntidade(a)?'amber':'green-soft';
     return `<article class="pcard">
-      <button class="pcard__del" data-del-apoiador="${escapaHtml(a.id)}" title="Excluir apoiador"><i data-i="trash"></i></button>
+      <div class="pcard__acoes">
+        <button class="pcard__edit" data-edit-apoiador="${escapaHtml(a.id)}" title="Editar apoiador"><i data-i="pencil"></i></button>
+        <button class="pcard__del" data-del-apoiador="${escapaHtml(a.id)}" title="Excluir apoiador"><i data-i="trash"></i></button>
+      </div>
       <div class="pcard__head">
       <span class="pcard__av" style="background:${col}">${escapaHtml(ini)}</span>
-      <div><b>${escapaHtml(a.nome)}</b><span class="tag tag--${tag}">${escapaHtml(a.tipo)}</span></div></div>
+      <div><b>${escapaHtml(a.nome)}</b><span class="tag tag--${tag}">${escapaHtml(a.tipo)}</span>${
+        a.militante?'<span class="tag tag--gold">Militante</span>':''}</div></div>
       <div class="pcard__row"><i data-i="phone"></i>${escapaHtml(a.telefone)}</div>
-      <div class="pcard__row"><i data-i="pin"></i>${escapaHtml([a.bairro, a.cidade].filter(Boolean).join(', '))}</div></article>`;
+      <div class="pcard__row"><i data-i="pin"></i>${escapaHtml([a.endereco, a.bairro, a.cidade].filter(Boolean).join(', '))}</div>
+      ${a.observacao?`<p class="pcard__obs" title="${escapaHtml(a.observacao)}">${escapaHtml(a.observacao)}</p>`:''}</article>`;
   }).join('');
   document.getElementById('emptyApoiadores').hidden = list.length>0;
   paintIcons(g);
@@ -5543,11 +6631,80 @@ function renderAgenda(){
   document.getElementById('calNavGrupo').hidden  = v==='lista';
   calAtualizaTitulo();
   const lista=calEventosFiltrados();
+  renderAgendaKpis(lista);
   document.getElementById('calAviso').hidden = !(calFiltrando() && lista.length===0);
   if(v==='mes')         renderAgendaMes(lista);
   else if(v==='semana') renderAgendaSemana(lista);
   else if(v==='dia')    renderAgendaDia(lista);
   else                  renderAgendaLista(lista);
+}
+
+/* ---- RESUMO DO TOPO ----------------------------------------------------
+   Os quatro números contam os MESMOS compromissos que o calendário está
+   mostrando: passam pela busca e pelos filtros, para que o resumo nunca
+   diga uma coisa e a grade embaixo mostre outra. "Hoje" e "Esta semana"
+   são sempre o hoje de verdade; o terceiro cartão acompanha o mês que
+   está aberto, que é o que as setas mudam.
+   ----------------------------------------------------------------------- */
+function renderAgendaKpis(lista){
+  const el=document.getElementById('agKpis');
+  if(!el) return;
+
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+  const isoHoje=calIso(hoje);
+  const ini=calInicioSemana(hoje), fim=new Date(ini); fim.setDate(ini.getDate()+6);
+  const isoIni=calIso(ini), isoFim=calIso(fim);
+  const mesRef=`${calRef.getFullYear()}-${String(calRef.getMonth()+1).padStart(2,'0')}`;
+
+  const ordena=(a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora);
+  const doDia   = lista.filter(e=>e.data===isoHoje).sort(ordena);
+  const daSemana= lista.filter(e=>e.data>=isoIni && e.data<=isoFim);
+  const doMes   = lista.filter(e=>(e.data||'').slice(0,7)===mesRef);
+  // "Próximos" é o que ainda está por vir de verdade: o resto de hoje
+  // conta pelo relógio, não pela data.
+  const agoraMin=new Date().getHours()*60+new Date().getMinutes();
+  const futuros = lista.filter(e=>e.data>isoHoje || (e.data===isoHoje && calMin(e.hora)>=agoraMin)).sort(ordena);
+
+  // Em "Hoje": o próximo que ainda não passou, pelo relógio.
+  const aindaHoje=doDia.find(e=>calMin(e.hora)>=agoraMin);
+  const trendHoje = doDia.length===0 ? 'Nada marcado para hoje'
+    : aindaHoje ? `A seguir: ${aindaHoje.hora} · ${aindaHoje.titulo}`
+    : 'Todos os de hoje já passaram';
+
+  const dm=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+  const nomeMes=calCap(calRef.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
+
+  // Em "No mês": como ele se divide entre os três tipos.
+  const ROT={'Evento público':['público','públicos'],'Interno':['interno','internos'],'Externo':['externo','externos']};
+  const porTipo={};
+  doMes.forEach(e=>{ const t=e.tipo||'Evento público'; porTipo[t]=(porTipo[t]||0)+1; });
+  const trendMes = doMes.length
+    ? Object.entries(porTipo).map(([t,n])=>{
+        const r=ROT[t]||[t.toLowerCase(),t.toLowerCase()];
+        return `${n} ${n===1?r[0]:r[1]}`;
+      }).join(' · ')
+    : nomeMes;
+
+  // Em "Próximos": quanto falta para o mais próximo.
+  let trendFut='Nenhum compromisso à frente';
+  if(futuros.length){
+    const dias=Math.round((new Date(futuros[0].data+'T00:00:00')-hoje)/86400000);
+    trendFut = dias===0 ? `O próximo é hoje, às ${futuros[0].hora}`
+      : dias===1 ? 'O próximo é amanhã'
+      : `O próximo em ${dias} dias`;
+  }
+
+  const cartoes=[
+    ['clock','gold','Hoje',        doDia.length,    trendHoje,                    'dia'],
+    ['calendar','blue','Esta semana', daSemana.length, `${dm(ini)} a ${dm(fim)}`,  'semana'],
+    ['chart','green','No mês',     doMes.length,    trendMes,                     'mes'],
+    ['list','green','Próximos',    futuros.length,  trendFut,                     'lista']
+  ];
+  el.innerHTML=cartoes.map(([ic,cor,lb,v,tr,vista])=>statCard({
+    ico:ic, cor, titulo:lb, valor:v, pe:tr,
+    attrs:`data-agkpi="${vista}" role="button" tabindex="0" title="Abrir a vista"`
+  })).join('');
+  paintIcons(el);
 }
 
 /* O título grande: "Novembro 2026", "24 a 30 de Novembro 2026" ou o dia por extenso. */
@@ -5715,6 +6872,17 @@ function calIrParaDia(iso){
   calRef=new Date(iso+'T00:00:00');
   calTrocaVista('dia');
 }
+/* Clique num cartão do resumo: "Hoje" e "Esta semana" voltam para a data
+   de hoje antes de trocar de vista; "No mês" fica no mês que está aberto. */
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const k=e.target.closest?.('[data-agkpi]');
+  if(k){ e.preventDefault(); abrirVistaAgenda(k.dataset.agkpi); }
+});
+function abrirVistaAgenda(vista){
+  if(vista==='dia' || vista==='semana'){ calRef=new Date(); calRef.setHours(0,0,0,0); }
+  calTrocaVista(vista);
+}
 function calAnda(passo){
   if(agendaVista==='mes') calRef.setMonth(calRef.getMonth()+passo, 1);
   else if(agendaVista==='semana') calRef.setDate(calRef.getDate()+7*passo);
@@ -5878,10 +7046,7 @@ function renderProjetos(){
     ['file','green','Em andamento',ativos.length,`${semanaQueVem} com prazo nos próximos 15 dias`],
     ['users','green','Entregues',entregues, entregues?'Material pronto para prestação de contas':'Nenhum ainda'],
     ['bell','gold','Fora do prazo',atrasados, atrasados?'Precisam de uma cobrança':'Tudo em dia 👍']
-  ].map(([ic,cor,lb,v,tr])=>`<article class="stat">
-      <div class="stat__ico stat__ico--${cor}"><i data-i="${ic}"></i></div>
-      <div class="stat__info"><span>${lb}</span><strong>${v}</strong></div>
-      <em class="stat__trend">${tr}</em></article>`).join('');
+  ].map(([ic,cor,lb,v,tr])=>statCard({ico:ic, cor, titulo:lb, valor:v, pe:tr})).join('');
   paintIcons(document.getElementById('projKpis'));
 
   const list=projetosFiltrados();
@@ -6073,8 +7238,7 @@ function renderLeis(){
     ['pin','gold','Indicações',ind],
     ['file','blue','Projetos de Lei',plol],
     ['users','green','Viraram lei',lei]
-  ].map(([ic,c,l,v])=>`<article class="stat"><div class="stat__ico stat__ico--${c}"><i data-i="${ic}"></i></div>
-    <div class="stat__info"><span>${l}</span><strong>${v}</strong></div></article>`).join('');
+  ].map(([ic,c,l,v])=>statCard({ico:ic, cor:c, titulo:l, valor:v})).join('');
   if(!matAnoInit){
     const anos=[...new Set(MATERIAS.map(m=>m.ano))].sort((a,b)=>b-a);
     document.getElementById('fMatAno').insertAdjacentHTML('beforeend', anos.map(a=>`<option value="${a}">${a}</option>`).join(''));
@@ -6478,53 +7642,256 @@ function initBairrosDatalist(){
 }
 
 /* ===== RENDER: RELATÓRIOS ===== */
+/* ===== RELATÓRIOS =========================================================
+   Um retrato do mandato dentro de um período escolhido. Tudo que tem data
+   (demandas, agenda, matérias) respeita o filtro; o que não tem data de
+   criação guardada (entregas e base de apoio) aparece como a situação de
+   hoje, e a tela diz isso.
+   ========================================================================= */
+const repPeriodo = {de:'', ate:'', atalho:'ano'};
+
+const repIso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const repBr  = iso => iso ? iso.split('-').reverse().join('/') : '';
+
+/* Traduz o atalho escolhido em duas datas. 'tudo' devolve o intervalo
+   que cobre o registro mais antigo que existe. */
+function repCalcular(atalho){
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  if(atalho==='mes')  return [repIso(new Date(hoje.getFullYear(), hoje.getMonth(), 1)), repIso(hoje)];
+  if(atalho==='ano')  return [`${hoje.getFullYear()}-01-01`, repIso(hoje)];
+  if(atalho==='12m'){ const d=new Date(hoje); d.setMonth(d.getMonth()-11, 1); return [repIso(d), repIso(hoje)]; }
+  const datas=[...demandas.map(d=>d.data), ...eventos.map(e=>e.data)].filter(Boolean).sort();
+  const maisAntiga = datas[0] || `${hoje.getFullYear()}-01-01`;
+  const maisNova   = datas[datas.length-1] || repIso(hoje);
+  return [maisAntiga, maisNova > repIso(hoje) ? maisNova : repIso(hoje)];
+}
+
+function repIntervalo(){
+  if(repPeriodo.de && repPeriodo.ate) return [repPeriodo.de, repPeriodo.ate];
+  return repCalcular(repPeriodo.atalho);
+}
+const repDentro = (iso, de, ate) => !!iso && iso>=de && iso<=ate;
+
+/* A lista de meses do período, para os gráficos de coluna. Acima de 24
+   meses o eixo vira anos, senão viram cem colunas de um pixel. */
+function repFatias(de, ate){
+  const d1=new Date(de+'T00:00:00'), d2=new Date(ate+'T00:00:00');
+  const meses=(d2.getFullYear()-d1.getFullYear())*12 + (d2.getMonth()-d1.getMonth()) + 1;
+  if(meses>24){
+    const fatias=[];
+    for(let a=d1.getFullYear(); a<=d2.getFullYear(); a++) fatias.push({chave:String(a), rot:String(a), tam:4});
+    return {fatias, porAno:true};
+  }
+  const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const fatias=[];
+  const cur=new Date(d1.getFullYear(), d1.getMonth(), 1);
+  for(let i=0;i<meses;i++){
+    const chave=`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}`;
+    fatias.push({chave, rot: meses>12 ? `${MES[cur.getMonth()]}/${String(cur.getFullYear()).slice(2)}` : MES[cur.getMonth()], tam:7});
+    cur.setMonth(cur.getMonth()+1);
+  }
+  return {fatias, porAno:false};
+}
+
+/* Dias entre o pedido e a resposta — a medida que o gabinete mais olha. */
+function repTempoMedio(lista){
+  const dias=lista.filter(d=>d.data && d.respondida).map(d=>{
+    const a=new Date(d.data+'T00:00:00'), b=new Date(String(d.respondida).slice(0,10)+'T00:00:00');
+    return Math.round((b-a)/864e5);
+  }).filter(n=>Number.isFinite(n) && n>=0);
+  if(!dias.length) return null;
+  return Math.round(dias.reduce((a,b)=>a+b,0)/dias.length);
+}
+
 function renderRelatorios(){
-  const total=demandas.length;
-  const conc=demandas.filter(d=>d.status==='concluida').length;
-  const pend=demandas.filter(d=>d.status==='pendente').length;
-  const taxa=total?Math.round(conc/total*100):0;
+  const [de, ate] = repIntervalo();
+  const inpDe=document.getElementById('repDe'), inpAte=document.getElementById('repAte');
+  if(inpDe) inpDe.value=de;
+  if(inpAte) inpAte.value=ate;
+  document.querySelectorAll('#repAtalhos button').forEach(b=>
+    b.classList.toggle('active', !(repPeriodo.de&&repPeriodo.ate) && b.dataset.per===repPeriodo.atalho));
+
+  const dem = demandas.filter(d=>repDentro(d.data, de, ate));
+  const evs = eventos.filter(e=>repDentro(e.data, de, ate));
+  const {fatias, porAno} = repFatias(de, ate);
+  const chaveDe = iso => porAno ? String(iso).slice(0,4) : String(iso).slice(0,7);
+
+  document.getElementById('repResumo').textContent =
+    `Período de ${repBr(de)} a ${repBr(ate)} · ${dem.length} ${dem.length===1?'demanda':'demandas'}`
+    + ` · ${evs.length} ${evs.length===1?'compromisso':'compromissos'}`
+    + (dem.length===demandas.length && evs.length===eventos.length ? ' (tudo que existe cadastrado)' : '');
+
+  /* ---- 1. atendimento ao cidadão ---- */
+  const conc=dem.filter(d=>d.status==='concluida').length;
+  const pend=dem.filter(d=>d.status==='pendente').length;
+  const andam=dem.filter(d=>d.status==='andamento').length;
+  const taxa=dem.length?Math.round(conc/dem.length*100):0;
+  const tmed=repTempoMedio(dem);
+  const encaminhadas=dem.filter(d=>(d.canal||'').trim()).length;
+
+  document.getElementById('repSubAtend').textContent =
+    `O que chegou ao gabinete entre ${repBr(de)} e ${repBr(ate)}`;
+
   document.getElementById('repKpis').innerHTML=[
-    ['file','green','Demandas registradas',total],
-    ['heart','gold','Apoiadores na base',apoiadores.length],
-    ['target','blue','Taxa de resolução',taxa+'%'],
-    ['users','green','Pendentes',pend]
-  ].map(([ic,c,lb,v])=>`<article class="stat"><div class="stat__ico stat__ico--${c}"><i data-i="${ic}"></i></div>
-    <div class="stat__info"><span>${lb}</span><strong>${v}</strong></div></article>`).join('');
+    ['file','green','Demandas no período',dem.length, `${encaminhadas} encaminhadas a algum setor`],
+    ['users','green','Concluídas',conc, `${pend} pendentes · ${andam} em andamento`],
+    ['target','blue','Taxa de resolução',taxa+'%', dem.length?`${conc} de ${dem.length} atendidas`:'Nada registrado ainda'],
+    ['clock','gold','Tempo médio de resposta', tmed===null?'—':`${tmed}d`,
+      tmed===null?'Sem data de retorno preenchida':'Do pedido até o retorno ao cidadão']
+  ].map(([ic,c,lb,v,pe])=>statCard({ico:ic, cor:c, titulo:lb, valor:v, pe})).join('');
   paintIcons(document.getElementById('repKpis'));
 
-  const st={pendente:0,andamento:0,concluida:0};
-  demandas.forEach(d=>st[d.status]++);
-  drawBars('chartStatus',[['Pendente',st.pendente],['Em andamento',st.andamento],['Concluída',st.concluida]],'gold');
+  const porMes={}; dem.forEach(d=>{ const k=chaveDe(d.data); porMes[k]=(porMes[k]||0)+1; });
+  document.getElementById('repLinhaSub').textContent = porAno ? 'Quantas chegaram em cada ano' : 'Quantas chegaram em cada mês';
+  drawColumns('chartDemMes', fatias.map(f=>[f.rot, porMes[f.chave]||0]), 'green');
+
+  drawDonut('repRosca','repRoscaLeg',[
+    {t:'Concluídas',   n:conc,  cor:'#0aa347'},
+    {t:'Em andamento', n:andam, cor:'#0B2E6B'},
+    {t:'Pendentes',    n:pend,  cor:'#e8b53a'}
+  ], 'concluídas');
+
+  drawBars('chartBairrosRep', repTop(dem, d=>d.bairro, 'Sem bairro', 8), 'green');
+  drawBars('chartTemas',      repTop(dem, d=>d.categoria, 'Sem tema', 8), 'gold');
+  const setores=repTop(dem.filter(d=>(d.canal||'').trim()), d=>d.canal, '—', 8);
+  drawBars('chartSetores', setores.length?setores:[['Nenhuma encaminhada',0]], 'blue');
 
   const pr={urgente:0,alta:0,media:0,baixa:0};
-  demandas.forEach(d=>pr[d.prioridade]++);
+  dem.forEach(d=>{ if(pr[d.prioridade]!==undefined) pr[d.prioridade]++; });
   drawBars('chartPrio',[['Urgente',pr.urgente],['Alta',pr.alta],['Média',pr.media],['Baixa',pr.baixa]],'blue');
 
-  // ===== Produção legislativa (dados reais da Câmara) =====
-  const M=MATERIAS;
+  /* ---- 2. agenda ---- */
+  const tipoEv={}; evs.forEach(e=>{ const t=e.tipo||'Evento público'; tipoEv[t]=(tipoEv[t]||0)+1; });
+  const comConvidados=evs.filter(e=>(e.convidados||[]).length).length;
+  document.getElementById('repAgKpis').innerHTML=[
+    ['calendar','blue','Compromissos',evs.length, `${Object.keys(tipoEv).length} tipos diferentes`],
+    ['users','green','Eventos públicos',tipoEv['Evento público']||0,'Agenda com a população'],
+    ['pin','gold','Externos',tipoEv['Externo']||0,'Fora do gabinete e da Câmara'],
+    ['bell','green','Com convidados',comConvidados,'Convites enviados pelo sistema']
+  ].map(([ic,c,lb,v,pe])=>statCard({ico:ic, cor:c, titulo:lb, valor:v, pe})).join('');
+  paintIcons(document.getElementById('repAgKpis'));
+
+  const agMes={}; evs.forEach(e=>{ const k=chaveDe(e.data); agMes[k]=(agMes[k]||0)+1; });
+  drawColumns('chartAgMes', fatias.map(f=>[f.rot, agMes[f.chave]||0]), 'blue');
+  const locais=repTop(evs, e=>e.local, 'Sem local', 8);
+  drawBars('chartLocais', locais.length?locais:[['Nenhum compromisso no período',0]], 'gold');
+
+  /* ---- 3. entregas e base (situação de hoje) ---- */
+  const hojeIso=repIso(new Date());
+  const entregues=projetos.filter(p=>p.etapa==='entregue').length;
+  const atrasadas=projetos.filter(p=>p.prazo && p.prazo<hojeIso && p.etapa!=='entregue').length;
+  const emExec=projetos.filter(p=>p.etapa==='execucao').length;
+  document.getElementById('repProjKpis').innerHTML=[
+    ['target','blue','Entregas no funil',projetos.length,'Todas as etapas somadas'],
+    ['file','green','Em execução',emExec,'Obra ou serviço andando'],
+    ['users','green','Entregues',entregues, entregues?'Prontas para prestação de contas':'Nenhuma concluída ainda'],
+    ['bell','gold','Fora do prazo',atrasadas, atrasadas?'Precisam de cobrança':'Tudo em dia 👍']
+  ].map(([ic,c,lb,v,pe])=>statCard({ico:ic, cor:c, titulo:lb, valor:v, pe})).join('');
+  paintIcons(document.getElementById('repProjKpis'));
+
+  const porEtapa=ETAPAS.map(e=>[e.t, projetos.filter(p=>p.etapa===e.k).length]);
+  drawBars('chartEtapas', porEtapa, 'green');
+
+  drawBars('chartApoio', [
+    ['Apoiadores', apoiadores.length],
+    ['Lideranças', apoiadores.filter(a=>a.tipo==='Liderança').length],
+    ['Voluntários', apoiadores.filter(a=>a.tipo==='Voluntário').length],
+    ['Militantes', apoiadores.filter(a=>a.militante).length],
+    ['Equipe do gabinete', assessores.length]
+  ], 'gold');
+
+  /* ---- 4. produção legislativa ---- */
+  const anoDe=+de.slice(0,4), anoAte=+ate.slice(0,4);
+  const M=(typeof MATERIAS!=='undefined'?MATERIAS:[]).filter(m=>m.ano>=anoDe && m.ano<=anoAte);
   const vLei=M.filter(m=>m.sit==='lei').length;
   const vApr=M.filter(m=>m.sit==='aprovado'||m.sit==='lei').length;
   const ind=M.filter(m=>m.sigla==='IND').length;
+  document.getElementById('repLeisSub').textContent =
+    anoDe===anoAte ? `Matérias apresentadas em ${anoDe}` : `Matérias apresentadas de ${anoDe} a ${anoAte}`;
   document.getElementById('repLeisKpis').innerHTML=[
-    ['scale','green','Matérias apresentadas',M.length],
-    ['users','gold','Viraram lei',vLei],
-    ['target','blue','Taxa de aprovação',Math.round(vApr/M.length*100)+'%'],
-    ['pin','green','Indicações',ind]
-  ].map(([ic,c,lb,v])=>`<article class="stat"><div class="stat__ico stat__ico--${c}"><i data-i="${ic}"></i></div>
-    <div class="stat__info"><span>${lb}</span><strong>${v}</strong></div></article>`).join('');
+    ['scale','green','Matérias apresentadas',M.length,'Indicações, projetos e requerimentos'],
+    ['users','gold','Viraram lei',vLei,'Texto em vigor no município'],
+    ['target','blue','Taxa de aprovação', M.length?Math.round(vApr/M.length*100)+'%':'—', 'Aprovadas ou já viraram lei'],
+    ['pin','green','Indicações',ind,'Pedidos ao Executivo']
+  ].map(([ic,c,lb,v,pe])=>statCard({ico:ic, cor:c, titulo:lb, valor:v, pe})).join('');
   paintIcons(document.getElementById('repLeisKpis'));
 
-  const anoC={};
-  M.forEach(m=>anoC[m.ano]=(anoC[m.ano]||0)+1);
-  drawBars('chartLeisAno', Object.keys(anoC).sort().map(a=>[a,anoC[a]]), 'green');
+  const anoC={}; M.forEach(m=>anoC[m.ano]=(anoC[m.ano]||0)+1);
+  drawColumns('chartLeisAno', Object.keys(anoC).sort().map(a=>[a,anoC[a]]), 'green');
 
-  const tipoC={};
-  M.forEach(m=>{const g=MAT_GRUPO[m.sigla]||m.sigla; tipoC[g]=(tipoC[g]||0)+1;});
-  drawBars('chartLeisTipo', Object.entries(tipoC).sort((a,b)=>b[1]-a[1]), 'gold');
+  const tipoC={}; M.forEach(m=>{const g=MAT_GRUPO[m.sigla]||m.sigla; tipoC[g]=(tipoC[g]||0)+1;});
+  drawBars('chartLeisTipo', Object.entries(tipoC).sort((a,b)=>b[1]-a[1]).slice(0,8), 'gold');
 
   const sc={lei:0,aprovado:0,tramite:0,arquivado:0};
-  M.forEach(m=>sc[m.sit]++);
+  M.forEach(m=>{ if(sc[m.sit]!==undefined) sc[m.sit]++; });
   drawBars('chartLeisSit', [['Virou lei',sc.lei],['Aprovado',sc.aprovado],['Em trâmite',sc.tramite],['Arquivado',sc.arquivado]], 'blue');
+}
+
+/* Os mais frequentes de um campo, já no formato dos gráficos de barra. */
+function repTop(lista, campo, vazio, quantos){
+  const cnt={};
+  lista.forEach(x=>{ const v=(campo(x)||'').trim() || vazio; cnt[v]=(cnt[v]||0)+1; });
+  return Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0, quantos);
+}
+
+/* ---- os controles de período ---- */
+document.addEventListener('click', e=>{
+  const at=e.target.closest('#repAtalhos button');
+  if(!at) return;
+  repPeriodo.atalho=at.dataset.per; repPeriodo.de=''; repPeriodo.ate='';
+  renderRelatorios();
+});
+['repDe','repAte'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('change', ()=>{
+    const de=document.getElementById('repDe').value, ate=document.getElementById('repAte').value;
+    if(!de || !ate) return;
+    if(de>ate){ toast('A data inicial tem que vir antes da final.'); return; }
+    repPeriodo.de=de; repPeriodo.ate=ate;
+    renderRelatorios();
+  });
+});
+
+/* Colunas em pé, para séries no tempo: a mais alta ocupa a caixa toda e
+   as outras saem em proporção. Coluna zerada vira um risco baixinho, que
+   é mais honesto do que sumir do eixo. */
+function drawColumns(id, pairs, color){
+  const el=document.getElementById(id); if(!el) return;
+  const max=Math.max(1,...pairs.map(p=>p[1]));
+  el.innerHTML=pairs.map(([lb,v])=>{
+    const alt=v ? Math.max(6, Math.round(v/max*100)) : 2;
+    return `<div class="col" title="${escapaHtml(String(lb))}: ${v}">
+      <span class="col__val">${v||''}</span>
+      <div class="col__track"><div class="col__fill col__fill--${color}${v?'':' col__fill--zero'}" style="height:${alt}%"></div></div>
+      <span class="col__label">${escapaHtml(String(lb))}</span>
+    </div>`;
+  }).join('');
+}
+
+/* A rosca de proporções, a mesma do painel: um círculo só, cada fatia é
+   um traço do tamanho da sua parte. Sem biblioteca, sem canvas. */
+function drawDonut(boxId, legId, fatias, rotuloCentro){
+  const box=document.getElementById(boxId), leg=document.getElementById(legId);
+  if(!box) return;
+  const total=fatias.reduce((a,f)=>a+f.n,0);
+  const pct=total?Math.round(fatias[0].n/total*100):0;
+  let andado=0;
+  const arcos = total ? fatias.filter(f=>f.n).map(f=>{
+    const parte=f.n/total*100;
+    const arco=`<circle class="rosca__fatia" cx="60" cy="60" r="48" fill="none"
+      stroke="${f.cor}" stroke-width="16" stroke-linecap="butt" pathLength="100"
+      stroke-dasharray="${parte.toFixed(2)} ${(100-parte).toFixed(2)}"
+      stroke-dashoffset="${(-andado).toFixed(2)}" transform="rotate(-90 60 60)"></circle>`;
+    andado+=parte; return arco;
+  }).join('') : '';
+  box.innerHTML=`
+    <svg viewBox="0 0 120 120" role="img" aria-label="${total} no total, ${pct}% ${escapaHtml(rotuloCentro)}">
+      <circle cx="60" cy="60" r="48" fill="none" stroke="var(--bg)" stroke-width="16"></circle>
+      ${arcos}
+    </svg>
+    <span class="rosca__centro"><strong>${pct}%</strong><span>${escapaHtml(rotuloCentro)}</span></span>`;
+  if(leg) leg.innerHTML=fatias.map(f=>`<li><i style="background:${f.cor}"></i>${escapaHtml(f.t)} <b>${f.n}</b></li>`).join('');
 }
 
 function drawBars(id, pairs, color){
@@ -6766,7 +8133,7 @@ function toast(msg){
   paintIcons(t); t.classList.add('show');
   clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3200);
 }
-const ACTIONS={'nova-demanda':()=>abrirNovaDemanda(),'novo-apoiador':()=>openModal('modal-apoiador'),
+const ACTIONS={'nova-demanda':()=>abrirNovaDemanda(),'novo-apoiador':()=>formApoiadorModo(null),
   'novo-evento':()=>openModal('modal-evento'),'novo-assessor':()=>openModal('modal-assessor'),
   'novo-projeto':abrirNovoProjeto,
   'export':exportarDados, 'reset':restaurarDados};
@@ -6825,6 +8192,7 @@ function ensureIds(){
     lista.forEach(r=>{ if(!ok(r.id)){ r.id=novoId(); mudou=true; } });
   });
   eventos.forEach(e=>{ if(!Array.isArray(e.convidados)) e.convidados=[]; });
+  demandas.forEach(d=>{ if(!Array.isArray(d.anexos)) d.anexos=[]; });
   projetos.forEach(p=>{
     if(!Array.isArray(p.historico)) p.historico=[];
     if(!ETAPA[p.etapa]) p.etapa='ideia';
@@ -6838,6 +8206,8 @@ function rerenderDemandas(){
 }
 function openDetalhe(id){
   const d=demandas.find(x=>x.id===id); if(!d) return;
+  /* trocar de demanda não pode arrastar a fila de envio da anterior */
+  if(detId !== id) anexosEmCurso = [];
   detId=id;
   const s=STAT[d.status], p=PRIO[d.prioridade];
   document.getElementById('detTitulo').textContent=d.titulo;
@@ -6872,6 +8242,7 @@ function openDetalhe(id){
   document.getElementById('detEnviada').value=isoDeBr(d.enviada);
   document.getElementById('detRealizada').value=isoDeBr(d.respondida);
   document.getElementById('detRespostaTxt').value=d.resposta||'';
+  pintarAnexosDet(d);
   paintIcons(document.getElementById('modal-detalhe'));
   openModal('modal-detalhe');
 }
@@ -6902,7 +8273,10 @@ function darBaixa(){
 }
 function excluirDemanda(id){
   const i=demandas.findIndex(x=>x.id===id); if(i<0) return;
+  const anexos=demandas[i].anexos||[];
   demandas.splice(i,1); apagar('demandas',id); rerenderDemandas(); closeModal(); toast('Demanda excluída.');
+  /* os arquivos da demanda vão junto, senão ficam ocupando espaço sem dono */
+  if(anexos.length) anexosApagarTodos(anexos);
 }
 function excluirApoiador(id){
   const i=apoiadores.findIndex(a=>a.id===id); if(i<0) return;
@@ -6939,7 +8313,9 @@ function pedirExcluirDemanda(id){
   const d=demandas.find(x=>x.id===id); if(!d) return;
   perguntar({
     titulo:'Excluir demanda', icone:'file',
-    texto:`"${d.titulo}" será apagada do sistema. Esta ação não pode ser desfeita.`,
+    texto:`"${d.titulo}" será apagada do sistema`
+      + ((d.anexos||[]).length ? `, junto com ${d.anexos.length} ${d.anexos.length===1?'anexo':'anexos'}` : '')
+      + '. Esta ação não pode ser desfeita.',
     botao:'Excluir demanda',
     acao:()=>excluirDemanda(id)
   });
@@ -6959,6 +8335,7 @@ document.addEventListener('click', e=>{
   const close=e.target.closest('[data-close]');
   const del=e.target.closest('[data-del-id]');
   const delAp=e.target.closest('[data-del-apoiador]');
+  const edAp=e.target.closest('[data-edit-apoiador]');
   const delAs=e.target.closest('[data-del-assessor]');
   const delPj=e.target.closest('[data-del-projeto]');
   const cardPj=e.target.closest('[data-proj-card]');
@@ -6966,9 +8343,15 @@ document.addEventListener('click', e=>{
   if(nav){ e.preventDefault(); go(nav.dataset.view); }
   else if(goEl){ e.preventDefault(); go(goEl.dataset.go); }
   if(act){ e.preventDefault(); const a=act.dataset.action; ACTIONS[a]&&ACTIONS[a](); }
+  /* fechar o visualizador não pode fechar a ficha que está atrás dele */
+  if(close && close.closest('#modal-anexo')){
+    e.preventDefault(); fecharAnexo(); return;
+  }
   if(close){ e.preventDefault(); closeModal(); }
+  if(e.target.id === 'modal-anexo'){ fecharAnexo(); return; }
   if(e.target.classList?.contains('modal')) closeModal();
   if(del){ e.preventDefault(); e.stopPropagation(); pedirExcluirDemanda(del.dataset.delId); return; }
+  if(edAp){ e.preventDefault(); e.stopPropagation(); editarApoiador(edAp.dataset.editApoiador); return; }
   if(delAp){ e.preventDefault(); e.stopPropagation(); excluirApoiador(delAp.dataset.delApoiador); return; }
   if(delAs){ e.preventDefault(); e.stopPropagation(); excluirAssessor(delAs.dataset.delAssessor); return; }
   if(delPj){ e.preventDefault(); e.stopPropagation(); pedirExcluirProjeto(delPj.dataset.delProjeto); return; }
@@ -6986,6 +8369,8 @@ document.addEventListener('click', e=>{
   }
   const vista=e.target.closest('[data-vista]');
   if(vista){ calTrocaVista(vista.dataset.vista); }
+  const agk=e.target.closest('[data-agkpi]');
+  if(agk){ e.preventDefault(); e.stopPropagation(); abrirVistaAgenda(agk.dataset.agkpi); return; }
   const evRow=e.target.closest('[data-evento]');
   if(evRow){ e.preventDefault(); e.stopPropagation(); openEventoDet(evRow.dataset.evento); return; }
   const abrirDia=e.target.closest('[data-calabrir]');
@@ -7035,9 +8420,23 @@ document.getElementById('formDemanda').addEventListener('submit',async e=>{
     canal:lim('canal'),protocolo:lim('protocolo'),meio:'',indicacao:'',
     /* se há setor mas ninguém disse quando encaminhou, vale hoje */
     enviada:encaminhado || (lim('canal')?agora():''),
-    respondida:realizado,resposta:'',lat:null,lon:null};
+    respondida:realizado,resposta:'',lat:null,lon:null,anexos:[]};
   demandas.unshift(dem);
   salvar('demandas',dem); e.target.reset(); closeModal(); renderDemandas(); renderDash();
+
+  /* Os anexos escolhidos sobem agora, com a demanda já criada. A ficha
+     dela abre junto, para a pessoa ver os arquivos aparecendo um a um e
+     saber que ficaram guardados — antes o modal fechava e o envio
+     acontecia escondido. */
+  if(anexosNovos.length){
+    const fila=anexosNovos.slice();
+    anexosNovos=[]; pintarAnexosNovos();
+    openDetalhe(dem.id);
+    (async ()=>{
+      for(const f of fila) await enviarAnexo(dem, f);
+      renderDemandas();
+    })();
+  }
   const mapaVisivel=()=>document.getElementById('view-mapa').classList.contains('is-visible');
   if(mapaVisivel()) renderMapa();
   if(!dem.endereco){ toast('Demanda cadastrada!'); return; }
@@ -7049,9 +8448,61 @@ document.getElementById('formDemanda').addEventListener('submit',async e=>{
     toast('Endereço não localizado — pino no centro do bairro.');
   }
 });
+/* O mesmo modal serve para cadastrar e para editar. Quando há um id aqui,
+   o formulário está editando aquele apoiador em vez de criar um novo. */
+let apoiadorEditando=null;
+
+function formApoiadorModo(ap){
+  apoiadorEditando = ap ? ap.id : null;
+  const form=document.getElementById('formApoiador');
+  const tit=document.getElementById('apoiadorModalTitulo');
+  const bt=document.getElementById('apoiadorModalSalvar');
+  form.reset();
+  if(ap){
+    tit.textContent='Editar apoiador';
+    bt.textContent='Salvar alterações';
+    form.nome.value=ap.nome||'';
+    form.telefone.value=ap.telefone||'';
+    form.tipo.value=ap.tipo||'Apoiador';
+    form.bairro.value=ap.bairro||'';
+    form.cidade.value=ap.cidade||'';
+    form.endereco.value=ap.endereco||'';
+    form.militante.checked=!!ap.militante;
+    form.observacao.value=ap.observacao||'';
+    form.sexo.value=ap.sexo||'';
+  } else {
+    tit.textContent='Cadastrar apoiador';
+    bt.textContent='Salvar apoiador';
+  }
+  openModal('modal-apoiador');
+}
+
+function editarApoiador(id){
+  const ap=apoiadores.find(a=>a.id===id);
+  if(!ap){ toast('Apoiador não encontrado.'); return; }
+  formApoiadorModo(ap);
+}
+
 document.getElementById('formApoiador').addEventListener('submit',e=>{
   e.preventDefault(); const f=new FormData(e.target);
-  const ap={id:novoId(),nome:f.get('nome'),tipo:f.get('tipo'),telefone:f.get('telefone'),bairro:f.get('bairro'),cidade:f.get('cidade'),nasc:''};
+  const campos={nome:f.get('nome'),tipo:f.get('tipo'),telefone:f.get('telefone'),
+    bairro:f.get('bairro'),cidade:f.get('cidade'),endereco:(f.get('endereco')||'').trim(),
+    militante:f.get('militante')==='on', observacao:(f.get('observacao')||'').trim(),
+    sexo:f.get('sexo')||''};
+
+  if(apoiadorEditando){
+    const ap=apoiadores.find(a=>a.id===apoiadorEditando);
+    if(!ap){ apoiadorEditando=null; closeModal(); toast('Apoiador não encontrado.'); return; }
+    Object.assign(ap, campos);            // nasc e os demais campos ficam como estavam
+    salvar('apoiadores',ap);
+    apoiadorEditando=null; e.target.reset(); closeModal();
+    renderApoiadores(); renderDash();
+    if(document.getElementById('view-mapa').classList.contains('is-visible')) renderMapa();
+    toast(`${ap.nome} foi atualizado.`);
+    return;
+  }
+
+  const ap={id:novoId(),...campos,nasc:''};
   apoiadores.unshift(ap);
   salvar('apoiadores',ap); e.target.reset(); closeModal(); renderApoiadores(); renderDash();
   if(document.getElementById('view-mapa').classList.contains('is-visible')) renderMapa();
@@ -7098,9 +8549,260 @@ document.getElementById('fDemandaLimpar').addEventListener('click',()=>{
 /* Toda vez que o formulário de demanda abre, a data e a hora do pedido
    vêm preenchidas com agora — que é o caso de quase sempre. Quem está
    lançando uma demanda antiga é só trocar. */
+/* ===== ANEXOS NA TELA =====================================================
+   O arquivo só sobe quando a demanda é salva: antes disso ele fica numa
+   fila aqui, e o usuário pode tirar da lista sem ter gastado internet.
+   Na ficha de uma demanda que já existe é o contrário — o arquivo sobe na
+   hora em que é escolhido, porque já há onde pendurar.
+   ========================================================================= */
+let anexosNovos = [];          // os escolhidos no formulário de nova demanda
+
+const ANEXO_ICO = t =>
+  (t||'').startsWith('image/') ? 'pin'
+  : (t||'').startsWith('video/') ? 'external'
+  : (t||'').startsWith('audio/') ? 'bell'
+  : 'file';
+
+function tamanhoBonito(b){
+  if(b < 1024) return b + ' B';
+  if(b < 1024*1024) return Math.round(b/1024) + ' KB';
+  return (b/1024/1024).toFixed(1).replace('.', ',') + ' MB';
+}
+
+const ehImagem = t => String(t||'').startsWith('image/');
+const ehVideo  = t => String(t||'').startsWith('video/');
+const ehAudio  = t => String(t||'').startsWith('audio/');
+const temPrevia = t => ehImagem(t) || ehVideo(t) || ehAudio(t);
+
+/* Desenha a lista de anexos. 'itens' são fichas ({nome,tipo,tam}) ou
+   arquivos ainda não enviados; 'aoRemover' é o que a lixeira faz.
+   Nos já salvos cada linha ganha "Ver" e "Baixar"; foto vira miniatura,
+   que é o jeito de reconhecer o arquivo sem precisar abrir. */
+function pintarAnexos(ulId, itens, aoRemover, jaSalvos){
+  const ul=document.getElementById(ulId); if(!ul) return;
+  if(!itens.length){ ul.innerHTML=''; return; }
+  ul.innerHTML=itens.map((it,i)=>{
+    const nome=it.nome||it.name, tipo=it.tipo||it.type||'', tam=it.tam??it.size??0;
+    const selo = ehImagem(tipo) ? 'Foto' : ehVideo(tipo) ? 'Vídeo' : ehAudio(tipo) ? 'Áudio'
+      : (nome.split('.').pop()||'arquivo').toUpperCase().slice(0,5);
+    const capa = ehImagem(tipo) && jaSalvos
+      ? `<span class="anexo__capa" data-anexo-capa="${i}"><i data-i="${ANEXO_ICO(tipo)}"></i></span>`
+      : `<span class="anexo__ico"><i data-i="${ANEXO_ICO(tipo)}"></i></span>`;
+    /* enquanto sobe, a linha já está na tela: o arquivo "está ali" */
+    if(it.estado === 'enviando') return `<li class="anexo anexo--enviando">
+      <span class="anexo__ico"><span class="anexo__spin"></span></span>
+      <span class="anexo__nome">${escapaHtml(nome)}
+        <small>Enviando… · ${tamanhoBonito(tam)}</small></span>
+    </li>`;
+    if(it.estado === 'erro') return `<li class="anexo anexo--erro">
+      <span class="anexo__ico"><i data-i="bell"></i></span>
+      <span class="anexo__nome">${escapaHtml(nome)}
+        <small>${escapaHtml(it.erro || 'Não foi enviado')}</small></span>
+      <button type="button" class="anexo__bt" data-anexo-retry="${escapaHtml(it.tmp)}"><i data-i="refresh"></i>Tentar de novo</button>
+      <button type="button" class="anexo__x" data-anexo-descartar="${escapaHtml(it.tmp)}" aria-label="Descartar"><i data-i="close"></i></button>
+    </li>`;
+
+    const acoes = jaSalvos ? `
+      <button type="button" class="anexo__bt" data-anexo-ver="${i}"><i data-i="search"></i>Ver</button>
+      <button type="button" class="anexo__bt" data-anexo-baixar="${i}"><i data-i="external"></i>Baixar</button>` : '';
+    const salvo = it.novo ? '<span class="anexo__salvo">✓ salvo</span>' : '';
+    return `<li class="anexo${it.novo?' anexo--salvo':''}">
+      ${capa}
+      <span class="anexo__nome" title="${escapaHtml(nome)}">${escapaHtml(nome)}
+        <small>${escapaHtml(selo)} · ${tamanhoBonito(tam)}${jaSalvos && !it.novo ? ' · guardado' : ''}</small></span>
+      ${salvo}
+      ${acoes}
+      <button type="button" class="anexo__x" data-anexo-rm="${i}" aria-label="Tirar ${escapaHtml(nome)}"><i data-i="trash"></i></button>
+    </li>`;
+  }).join('');
+  paintIcons(ul);
+
+  /* as miniaturas chegam depois: cada uma precisa de uma URL própria */
+  if(jaSalvos) itens.forEach(async (it,i)=>{
+    if(!ehImagem(it.tipo)) return;
+    const alvo=ul.querySelector(`[data-anexo-capa="${i}"]`); if(!alvo) return;
+    const url=await anexoUrl(it);
+    if(url) alvo.innerHTML=`<img src="${url}" alt="">`;
+  });
+
+  ul.onclick = async e => {
+    const rm=e.target.closest('[data-anexo-rm]');
+    if(rm){ e.preventDefault(); aoRemover(+rm.dataset.anexoRm); return; }
+    const ver=e.target.closest('[data-anexo-ver]') || e.target.closest('[data-anexo-capa]');
+    if(ver){
+      e.preventDefault();
+      abrirAnexo(itens[+(ver.dataset.anexoVer ?? ver.dataset.anexoCapa)]);
+      return;
+    }
+    const bx=e.target.closest('[data-anexo-baixar]');
+    if(bx){
+      e.preventDefault();
+      const a=itens[+bx.dataset.anexoBaixar];
+      toast('Baixando…');
+      const ok=await anexoBaixar(a);
+      toast(ok ? `"${a.nome}" foi baixado.` : 'Não consegui baixar este arquivo.');
+    }
+  };
+}
+
+/* O visualizador: foto, vídeo e áudio abrem aqui dentro; o resto o
+   navegador abre na aba dele, que é quem sabe mostrar PDF e Word. */
+let anexoAberto = null;
+async function abrirAnexo(a){
+  if(!a) return;
+  anexoAberto = a;
+  const box=document.getElementById('anexoVer');
+  const tit=document.getElementById('anexoTitulo');
+  if(tit) tit.textContent = a.nome || 'Anexo';
+  if(!box) return;
+  box.innerHTML = '<div class="anexo-ver__carregando"><div class="gate__spin"></div></div>';
+  openModal('modal-anexo');
+  paintIcons(document.getElementById('modal-anexo'));
+
+  const url = await anexoUrl(a);
+  if(!url){ box.innerHTML = '<p class="anexo-ver__aviso">Não consegui carregar este arquivo.</p>'; return; }
+  if(ehImagem(a.tipo))      box.innerHTML = `<img src="${url}" alt="${escapaHtml(a.nome||'')}">`;
+  else if(ehVideo(a.tipo))  box.innerHTML = `<video src="${url}" controls playsinline></video>`;
+  else if(ehAudio(a.tipo))  box.innerHTML = `<audio src="${url}" controls></audio>`;
+  else box.innerHTML = `<p class="anexo-ver__aviso">
+      Este tipo de arquivo não abre aqui dentro.
+      <a href="${url}" target="_blank" rel="noopener">Abrir em outra aba</a> ou use o botão Baixar.
+    </p>`;
+}
+function fecharAnexo(){
+  const m=document.getElementById('modal-anexo');
+  if(m) m.classList.remove('open');
+  const box=document.getElementById('anexoVer');
+  if(box) box.innerHTML='';          // para o vídeo que estava tocando
+  anexoAberto=null;
+}
+document.getElementById('anexoBaixarBt')?.addEventListener('click', async ()=>{
+  if(!anexoAberto) return;
+  toast('Baixando…');
+  const ok=await anexoBaixar(anexoAberto);
+  toast(ok ? `"${anexoAberto.nome}" foi baixado.` : 'Não consegui baixar este arquivo.');
+});
+
+function pintarAnexosNovos(){
+  pintarAnexos('demAnexoLista', anexosNovos, i=>{ anexosNovos.splice(i,1); pintarAnexosNovos(); }, false);
+  const dica=document.getElementById('demAnexoDica');
+  if(dica) dica.textContent = anexosNovos.length
+    ? `${anexosNovos.length} ${anexosNovos.length===1?'arquivo escolhido':'arquivos escolhidos'} — sobem ao salvar`
+    : 'Foto do local, vídeo, ofício, PDF… até 50 MB cada';
+}
+
+/* Recusa o que passa do teto antes de encher a fila. */
+function anexosAceitar(lista){
+  const bons=[], grandes=[];
+  [...lista].forEach(f => f.size>ANEXO_MAX ? grandes.push(f.name) : bons.push(f));
+  if(grandes.length) toast(`${grandes.length===1?'O arquivo':'Os arquivos'} ${grandes.join(', ')} passa${grandes.length===1?'':'m'} de 50 MB.`);
+  return bons;
+}
+
+document.getElementById('demAnexoInput')?.addEventListener('change', e=>{
+  anexosNovos = anexosNovos.concat(anexosAceitar(e.target.files));
+  e.target.value='';
+  pintarAnexosNovos();
+});
+
+/* Na ficha: sobe na hora e já grava na demanda. */
+/* Mensagem de erro que o gabinete entenda. O Supabase responde em inglês
+   e, quando o banco ainda não recebeu a migração dos anexos, responde
+   coisas como "Bucket not found" — que não ajudam ninguém. */
+function erroDeAnexo(err){
+  const m = String(err && err.message || err || '').toLowerCase();
+  if(m.includes('bucket not found') || m.includes('bucket'))
+    return 'O espaço de arquivos ainda não existe no banco. Rode a atualização do banco (supabase db push) e tente de novo.';
+  if(m.includes('column') && m.includes('anexos'))
+    return 'O banco ainda não tem o campo de anexos. Rode a atualização do banco e tente de novo.';
+  if(m.includes('row-level security') || m.includes('policy') || m.includes('unauthorized'))
+    return 'Sem permissão para guardar o arquivo. Verifique se você está logado no gabinete.';
+  if(m.includes('failed to fetch') || m.includes('network'))
+    return 'Sem internet no momento — o arquivo não subiu.';
+  return err && err.message ? err.message : 'Não consegui enviar o arquivo.';
+}
+
+/* Os que estão subindo agora. Entram na lista na hora do clique, com o
+   aviso de "Enviando…", e saem de lá quando viram ficha salva (ou ficam
+   em vermelho, com a opção de tentar de novo). */
+let anexosEmCurso = [];
+
+document.getElementById('detAnexoInput')?.addEventListener('change', async e=>{
+  const d=demandas.find(x=>x.id===detId);
+  const arquivos=anexosAceitar(e.target.files);
+  e.target.value='';
+  if(!d || !arquivos.length) return;
+  for(const f of arquivos) enviarAnexo(d, f);
+});
+
+/* Um arquivo de cada vez, com a linha dele já visível na tela. */
+async function enviarAnexo(d, file){
+  const item = {tmp:novoId(), nome:file.name, tipo:file.type||'', tam:file.size,
+                estado:'enviando', file};
+  anexosEmCurso.push(item);
+  pintarAnexosDet(d);
+  try{
+    const ficha = await anexoSubir(file, d.id);
+    ficha.novo = true;                       // para o selo "Salvo" aparecer
+    d.anexos = [...(d.anexos||[]), ficha];
+    await salvar('demandas', d);
+    anexosEmCurso = anexosEmCurso.filter(x => x.tmp !== item.tmp);
+    pintarAnexosDet(d);
+    toast(`"${ficha.nome}" foi anexado e salvo.`);
+    /* o selo verde cumpre o papel e sai de cena */
+    setTimeout(()=>{ ficha.novo = false; if(detId===d.id) pintarAnexosDet(d); }, 6000);
+  }catch(err){
+    item.estado = 'erro';
+    item.erro = erroDeAnexo(err);
+    pintarAnexosDet(d);
+    toast(item.erro);
+  }
+}
+
+/* "Tentar de novo" na linha que falhou */
+document.addEventListener('click', e=>{
+  const bt=e.target.closest('[data-anexo-retry]');
+  if(!bt) return;
+  e.preventDefault();
+  const item=anexosEmCurso.find(x=>x.tmp===bt.dataset.anexoRetry);
+  const d=demandas.find(x=>x.id===detId);
+  if(!item || !d) return;
+  anexosEmCurso=anexosEmCurso.filter(x=>x.tmp!==item.tmp);
+  enviarAnexo(d, item.file);
+});
+document.addEventListener('click', e=>{
+  const bt=e.target.closest('[data-anexo-descartar]');
+  if(!bt) return;
+  e.preventDefault();
+  anexosEmCurso=anexosEmCurso.filter(x=>x.tmp!==bt.dataset.anexoDescartar);
+  const d=demandas.find(x=>x.id===detId);
+  if(d) pintarAnexosDet(d);
+});
+
+function pintarAnexosDet(d){
+  /* os salvos primeiro, os que ainda estão subindo depois */
+  const lista = [...(d.anexos||[]), ...anexosEmCurso];
+  pintarAnexos('detAnexoLista', lista, async i=>{
+    const a=(d.anexos||[])[i]; if(!a) return;
+    perguntar({
+      titulo:'Tirar o anexo', icone:'trash',
+      texto:`"${a.nome}" sai da demanda e o arquivo é apagado. Não tem como desfazer.`,
+      botao:'Tirar o anexo',
+      acao: async ()=>{
+        await anexoApagar(a);
+        d.anexos=(d.anexos||[]).filter(x=>x.id!==a.id);
+        salvar('demandas', d);
+        openDetalhe(d.id);
+        toast('Anexo removido.');
+      }
+    });
+  }, true);
+}
+
 function prepararFormDemanda(){
   const f=document.getElementById('formDemanda');
   f.reset();
+  anexosNovos=[]; pintarAnexosNovos();
   f.dataPedido.value=hojeIsoBR();
   f.horaPedido.value=horaAgora();
   f.enviadaEm.value=''; f.respondidaEm.value='';
@@ -7118,7 +8820,13 @@ function quickAddDemanda(){
 }
 document.getElementById('qaDemandaBtn').addEventListener('click',quickAddDemanda);
 document.getElementById('qaDemanda').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); quickAddDemanda(); }});
-['fApoioBusca','fApoioTipo'].forEach(id=>document.getElementById(id).addEventListener('input',renderApoiadores));
+['fApoioBusca','fApoioTipo','fApoioSexo'].forEach(id=>document.getElementById(id).addEventListener('input',renderApoiadores));
+document.getElementById('fApoioLimpar').addEventListener('click',()=>{
+  document.getElementById('fApoioBusca').value='';
+  document.getElementById('fApoioTipo').value='';
+  document.getElementById('fApoioSexo').value='';
+  renderApoiadores();
+});
 document.getElementById('fAssessorBusca').addEventListener('input',renderAssessores);
 ['fMapaPrio','fMapaStatus','fMapaAno'].forEach(id=>document.getElementById(id).addEventListener('change',renderMapa));
 ['fMatBusca','fMatAno','fMatTipo','fMatSit'].forEach(id=>document.getElementById(id).addEventListener('input',filterMat));
@@ -7433,48 +9141,77 @@ function pdfMontar(folhas){
 function relatorioPdf(){
   const hoje=new Date();
   const quando=hoje.toLocaleDateString('pt-BR');
+  /* o papel sai com o mesmo período que está na tela */
+  const [de, ate] = repIntervalo();
+  const periodo = `${repBr(de)} a ${repBr(ate)}`;
+  const dem = demandas.filter(d=>repDentro(d.data, de, ate));
+  const evs = eventos.filter(e=>repDentro(e.data, de, ate));
 
   /* ---- página 1: atendimento ao cidadão ---- */
   const p1=Folha();
-  let y=pdfCabecalho(p1,'Relatório do mandato',quando);
+  let y=pdfCabecalho(p1,'Relatório do mandato',`${periodo} · emitido em ${quando}`);
 
-  const total=demandas.length;
-  const conc=demandas.filter(d=>d.status==='concluida').length;
-  const pend=demandas.filter(d=>d.status==='pendente').length;
+  const total=dem.length;
+  const conc=dem.filter(d=>d.status==='concluida').length;
+  const pend=dem.filter(d=>d.status==='pendente').length;
   const taxa=total?Math.round(conc/total*100):0;
-  y=pdfSecao(p1,y,'Atendimento ao cidadão','Demandas registradas no gabinete');
-  y=pdfKpis(p1,y,[['Demandas registradas',total],['Apoiadores na base',apoiadores.length],
-                  ['Taxa de resolução',taxa+'%'],['Pendentes',pend]]);
+  const tmed=repTempoMedio(dem);
+  y=pdfSecao(p1,y,'Atendimento ao cidadão',`Demandas registradas de ${periodo}`);
+  y=pdfKpis(p1,y,[['Demandas no período',total],['Concluídas',conc],
+                  ['Taxa de resolução',taxa+'%'],['Tempo médio', tmed===null?'—':tmed+' dias']]);
 
   const st={pendente:0,andamento:0,concluida:0};
-  demandas.forEach(d=>st[d.status]++);
+  dem.forEach(d=>{ if(st[d.status]!==undefined) st[d.status]++; });
   y=pdfSecao(p1,y,'Demandas por situação');
   y=pdfBarras(p1,y,[['Pendente',st.pendente],['Em andamento',st.andamento],['Concluída',st.concluida]],C_OURO);
 
   const pr={urgente:0,alta:0,media:0,baixa:0};
-  demandas.forEach(d=>pr[d.prioridade]++);
+  dem.forEach(d=>{ if(pr[d.prioridade]!==undefined) pr[d.prioridade]++; });
   y=pdfSecao(p1,y,'Demandas por prioridade');
   y=pdfBarras(p1,y,[['Urgente',pr.urgente],['Alta',pr.alta],['Média',pr.media],['Baixa',pr.baixa]],C_AZUL);
 
-  const cnt={};
-  demandas.forEach(d=>{ const b=d.bairro||'Sem bairro'; cnt[b]=(cnt[b]||0)+1; });
-  const bairros=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const bairros=repTop(dem, d=>d.bairro, 'Sem bairro', 10);
   if(bairros.length){
     y=pdfSecao(p1,y,'Onde o mandato atendeu','Bairros com mais demandas registradas');
     y=pdfTabela(p1,y,['Bairro','Demandas'],bairros);
   }
-  pdfRodape(p1,1,2);
+  pdfRodape(p1,1,3);
 
-  /* ---- página 2: produção legislativa ---- */
+  /* ---- página 2: agenda, entregas e base ---- */
+  const pA=Folha();
+  y=pdfCabecalho(pA,'Relatório do mandato',`${periodo} · emitido em ${quando}`);
+  const tipoEv={}; evs.forEach(e=>{ const t=e.tipo||'Evento público'; tipoEv[t]=(tipoEv[t]||0)+1; });
+  y=pdfSecao(pA,y,'Agenda e presença',`Compromissos de ${periodo}`);
+  y=pdfKpis(pA,y,[['Compromissos',evs.length],['Eventos públicos',tipoEv['Evento público']||0],
+                  ['Internos',tipoEv['Interno']||0],['Externos',tipoEv['Externo']||0]]);
+  const locais=repTop(evs, e=>e.local, 'Sem local', 8);
+  if(locais.length){
+    y=pdfSecao(pA,y,'Onde o mandato esteve','Locais mais frequentes na agenda');
+    y=pdfTabela(pA,y,['Local','Compromissos'],locais);
+  }
+
+  const hojeIso=repIso(hoje);
+  const entregues=projetos.filter(p=>p.etapa==='entregue').length;
+  const atrasadas=projetos.filter(p=>p.prazo && p.prazo<hojeIso && p.etapa!=='entregue').length;
+  y=pdfSecao(pA,y,'Entregas do mandato','Situação de hoje, independente do período');
+  y=pdfKpis(pA,y,[['No funil',projetos.length],['Em execução',projetos.filter(p=>p.etapa==='execucao').length],
+                  ['Entregues',entregues],['Fora do prazo',atrasadas]]);
+  y=pdfSecao(pA,y,'Base de apoio e equipe','Números de hoje');
+  y=pdfKpis(pA,y,[['Apoiadores',apoiadores.length],['Lideranças',apoiadores.filter(a=>a.tipo==='Liderança').length],
+                  ['Militantes',apoiadores.filter(a=>a.militante).length],['Equipe',assessores.length]]);
+  pdfRodape(pA,2,3);
+
+  /* ---- página 3: produção legislativa ---- */
   const p2=Folha();
-  y=pdfCabecalho(p2,'Relatório do mandato',quando);
-  const M=MATERIAS;
+  y=pdfCabecalho(p2,'Relatório do mandato',`${periodo} · emitido em ${quando}`);
+  const anoDe=+de.slice(0,4), anoAte=+ate.slice(0,4);
+  const M=(typeof MATERIAS!=='undefined'?MATERIAS:[]).filter(m=>m.ano>=anoDe && m.ano<=anoAte);
   const vLei=M.filter(m=>m.sit==='lei').length;
   const vApr=M.filter(m=>m.sit==='aprovado'||m.sit==='lei').length;
   const ind=M.filter(m=>m.sigla==='IND').length;
-  y=pdfSecao(p2,y,'Produção legislativa na Câmara','Matérias apresentadas — dados da própria Câmara');
+  y=pdfSecao(p2,y,'Produção legislativa na Câmara',`Matérias de ${anoDe} a ${anoAte} — dados da própria Câmara`);
   y=pdfKpis(p2,y,[['Matérias apresentadas',M.length],['Viraram lei',vLei],
-                  ['Taxa de aprovação',Math.round(vApr/M.length*100)+'%'],['Indicações',ind]]);
+                  ['Taxa de aprovação',M.length?Math.round(vApr/M.length*100)+'%':'—'],['Indicações',ind]]);
 
   const anoC={}; M.forEach(m=>anoC[m.ano]=(anoC[m.ano]||0)+1);
   y=pdfSecao(p2,y,'Matérias por ano');
@@ -7485,12 +9222,12 @@ function relatorioPdf(){
   y=pdfBarras(p2,y,Object.entries(tipoC).sort((a,b)=>b[1]-a[1]).slice(0,7),C_OURO);
 
   const sc={lei:0,aprovado:0,tramite:0,arquivado:0};
-  M.forEach(m=>sc[m.sit]++);
+  M.forEach(m=>{ if(sc[m.sit]!==undefined) sc[m.sit]++; });
   y=pdfSecao(p2,y,'Matérias por situação');
   y=pdfBarras(p2,y,[['Virou lei',sc.lei],['Aprovado',sc.aprovado],['Em trâmite',sc.tramite],['Arquivado',sc.arquivado]],C_AZUL);
-  pdfRodape(p2,2,2);
+  pdfRodape(p2,3,3);
 
-  return pdfMontar([p1,p2]);
+  return pdfMontar([p1,pA,p2]);
 }
 async function baixarRelatorio(){
   const bt=document.getElementById('btRelPdf');
@@ -8331,6 +10068,17 @@ function renderMiniCal(){
     const nome = miniCalMes.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
     rot.textContent = nome.charAt(0).toUpperCase() + nome.slice(1);   /* "Dezembro de 2026" */
   }
+  /* as setas são HTML fixo: sem isto, ficam quadrados vazios até alguém
+     pintar os ícones de outra tela */
+  const nav = document.querySelector('.minical__nav');
+  if(nav) paintIcons(nav);
+  /* o atalho de voltar só tem razão de existir longe do mês de hoje */
+  const btHoje = document.getElementById('miniCalHoje');
+  if(btHoje){
+    const agora = miniCalInicio();
+    btHoje.hidden = miniCalMes.getFullYear()===agora.getFullYear()
+                 && miniCalMes.getMonth()===agora.getMonth();
+  }
 
   /* quantos compromissos em cada dia do mês */
   const porDia = {};
@@ -8391,6 +10139,11 @@ document.addEventListener('click', ev => {
   if(dia){
     const iso = dia.dataset.minical;
     miniCalDia = (miniCalDia === iso) ? '' : iso;   // clicar de novo desfaz
+    renderMiniCal();
+    return;
+  }
+  if(ev.target.closest && ev.target.closest('#miniCalHoje')){
+    miniCalMes = miniCalInicio(); miniCalDia = '';
     renderMiniCal();
     return;
   }
@@ -8513,8 +10266,100 @@ const VERBOS_PROJETO = [
   [/^dispõe\s+sobre\s+/i,          '__DISPOE__'],
   [/^altera\s+/i,                  '__ALTERA__']
 ];
+/* ===== ADAPTAR A IDEIA À NOSSA CIDADE ====================================
+   A ementa de uma lei de fora vem com o nome da cidade dela: "…NO
+   MUNICÍPIO DE MACAÉ E DÁ OUTRAS PROVIDÊNCIAS". Protocolado assim, o
+   projeto nasce errado. Aqui o nome da cidade de origem (e a UF que
+   costuma vir colada) é trocado pelo do nosso município, respeitando a
+   caixa do texto original — ementa em maiúsculas continua maiúscula.
+   ========================================================================= */
+function trocarMunicipio(texto, origem, ufOrigem, destino, ufDestino){
+  let t = String(texto || '');
+  if(!t || !origem || !destino) return t;
+
+  const esc = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  /* aceita o nome com ou sem acento, como as bases costumam variar */
+  const flex = esc(origem).replace(/[aáàâã]/gi,'[aáàâã]').replace(/[eéêẽ]/gi,'[eéêẽ]')
+    .replace(/[iíî]/gi,'[iíî]').replace(/[oóôõ]/gi,'[oóôõ]').replace(/[uúû]/gi,'[uúû]')
+    .replace(/[cç]/gi,'[cç]').replace(/\s+/g,'\\s+');
+
+  const comCaixa = (molde, novo) => {
+    if(molde === molde.toUpperCase()) return novo.toUpperCase();
+    if(molde === molde.toLowerCase()) return novo.toLowerCase();
+    return novo;
+  };
+
+  /* 1) o nome junto da UF: "Macaé/RJ", "Macaé - RJ", "MACAÉ/RJ" */
+  if(ufOrigem){
+    t = t.replace(new RegExp(flex + '\\s*[/\\-–]\\s*' + esc(ufOrigem), 'gi'),
+      m => comCaixa(m, destino + (ufDestino ? '/' + ufDestino : '')));
+  }
+  /* 2) o nome sozinho, em qualquer lugar do texto.
+     Nada de \b aqui: em "MACAÉ" o acento final não é caractere de
+     palavra para o JavaScript, e a fronteira nunca casava — a ementa
+     saía com a cidade de origem mesmo depois da troca. */
+  t = t.replace(new RegExp('(^|[^\\p{L}])(' + flex + ')(?![\\p{L}])', 'giu'),
+    (todo, antes, nome) => antes + comCaixa(nome, destino));
+  return t;
+}
+
+/* A ementa pronta para protocolar aqui: cidade trocada e o fecho de
+   praxe garantido. */
+function ementaLocal(ementa, sug, cidade, uf){
+  let e = String(ementa || '').trim().replace(/\s+/g,' ');
+  if(sug) e = trocarMunicipio(e, sug.cidade, sug.uf, cidade, uf);
+  return e;
+}
+
+/* Matéria que a Câmara não pode iniciar sozinha é a causa número um de
+   projeto devolvido. Não dá para decidir isso por texto — mas dá para
+   avisar que precisa de olhar jurídico antes do protocolo. */
+const RISCO_INICIATIVA = [
+  [/\b(cria|criação|institui)\s+(o\s+)?(cargo|cargos|secretaria|secretarias|autarquia|fundação|empresa pública|órgão)\b/i,
+   'cria cargo, órgão ou estrutura na administração'],
+  [/\b(atribui|determina|obriga|compete)\b[^.]{0,60}\b(secretaria|poder executivo|prefeitura|prefeito|órgão municipal)\b/i,
+   'atribui tarefa a órgão do Executivo'],
+  [/\b(reajuste|aumento|vencimento|subsídio|remuneração|salário)\b[^.]{0,40}\b(servidor|servidores|agente|agentes)\b/i,
+   'trata de remuneração de servidores'],
+  [/\b(regime jurídico|plano de carreira|quadro de pessoal|estatuto dos servidores)\b/i,
+   'trata do regime jurídico ou da carreira dos servidores'],
+  [/\b(isenção|anistia|remissão|renúncia)\s+(fiscal|tribut|de tributo)/i,
+   'concede benefício fiscal'],
+  [/\b(orçament|plano plurianual|diretrizes orçamentárias|ldo|ppa)\b/i,
+   'trata de matéria orçamentária']
+];
+function alertasDeIniciativa(texto){
+  const t = String(texto||'');
+  return RISCO_INICIATIVA.filter(([re]) => re.test(t)).map(([,aviso]) => aviso);
+}
+
+/* A ementa vira corpo de artigo: sai o fecho "e dá outras providências",
+   que é da ementa e não do dispositivo, e a caixa alta volta ao normal —
+   ementa gritada viraria artigo gritado. */
+function ementaComoCorpo(ementa, cidade){
+  let t = String(ementa || '').trim().replace(/\s+/g,' ').replace(/\.$/,'');
+  t = t.replace(/\s*,?\s*e\s+d[áa]\s+outras\s+provid[êe]ncias\s*$/i, '');
+
+  const esc = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if(cidade){
+    /* "…no Município de Patos de Minas" sai daqui: o artigo já abre com
+       "no âmbito do Município de Patos de Minas", e ficava repetido */
+    t = t.replace(new RegExp('\\s*,?\\s*(n|d)o\\s+munic[íi]pio\\s+de\\s+' + esc(cidade) + '\\s*$', 'i'), '');
+    t = t.replace(new RegExp('\\s*,?\\s*em\\s+' + esc(cidade) + '\\s*$', 'i'), '');
+  }
+
+  const letras = t.replace(/[^\p{L}]/gu,'');
+  if(letras.length > 12 && letras === letras.toUpperCase()){
+    t = t.toLowerCase();
+    t = t.charAt(0).toUpperCase() + t.slice(1);
+    /* o nome da cidade é nome próprio: volta com as iniciais maiúsculas */
+    if(cidade) t = t.replace(new RegExp(esc(cidade), 'gi'), cidade);
+  }
+  return t;
+}
+
 function artigoPrimeiro(ementa, cidade){
-  const limpa = String(ementa || '').trim().replace(/\s+/g,' ').replace(/\.$/,'');
+  const limpa = ementaComoCorpo(ementa, cidade);
   const onde  = cidade ? `, no âmbito do Município de ${cidade},` : ',';
   for(const [re, molde] of VERBOS_PROJETO){
     const m = re.exec(limpa);
@@ -8539,31 +10384,39 @@ function montarProjeto(ctx){
   const cidade = C.nome || perfil.cidade || '—';
   const uf = C.uf || perfil.uf || '';
   const hoje = new Date();
-  const ementa = String(ctx.ementa || '').trim().replace(/\s+/g,' ');
   const sug = ctx.sug || null;
+  /* a ementa já sai com o nome da NOSSA cidade no lugar da de origem */
+  const ementa = ementaLocal(ctx.ementa, sug, cidade, uf);
+  const estado = ESTADOS[uf] || uf;
 
   const artigos = [
     artigoPrimeiro(ementa, cidade),
-    'O Poder Executivo regulamentará esta Lei no que couber, podendo firmar parcerias com órgãos públicos, entidades da sociedade civil e iniciativa privada para a sua execução.',
+    `O Poder Executivo regulamentará esta Lei no que couber, podendo firmar parcerias com órgãos públicos, entidades da sociedade civil e iniciativa privada para a sua execução no Município de ${cidade}.`,
     'As despesas decorrentes da execução desta Lei correrão por conta das dotações orçamentárias próprias, suplementadas se necessário.',
-    'Esta Lei entra em vigor na data de sua publicação.'
+    'Esta Lei entra em vigor na data de sua publicação, revogadas as disposições em contrário.'
   ];
 
   const just = [];
-  just.push(`A presente proposição tem por objetivo ${objetivoNoInfinitivo(ementa)}.`);
+  just.push(`A presente proposição tem por objetivo ${objetivoNoInfinitivo(ementa, cidade)}, no âmbito do Município de ${cidade}${estado ? '/' + uf : ''}.`);
   if(sug){
     const outras = (sug.cidades || []).filter(c => c !== sug.cidade + '/' + sug.uf);
     just.push(`A medida não é inédita no país: encontra-se em vigor em ${sug.nCidades} ${sug.nCidades > 1 ? 'municípios brasileiros' : 'município brasileiro'}`
       + (outras.length ? `, entre eles ${outras.slice(0,6).join(', ')}${outras.length > 6 ? ' e outros' : ''}` : '')
       + `, o que demonstra a viabilidade jurídica e administrativa da proposta.`);
     just.push(`Tomou-se por referência a ${sug.tipo} nº ${sug.numero}, de ${sug.ano}, do Município de ${sug.cidade}/${sug.uf}`
-      + (sug.link ? ` (${sug.link})` : '') + `, adaptada à realidade local.`);
+      + (sug.link ? ` (${sug.link})` : '') + `, cujo texto foi adaptado à realidade de ${cidade}.`);
   }
-  just.push(`A matéria insere-se na competência municipal para legislar sobre assuntos de interesse local, nos termos do art. 30, inciso I, da Constituição Federal, e não cria despesa que comprometa o equilíbrio orçamentário do Município.`);
+  just.push(`A matéria insere-se na competência do Município para legislar sobre assuntos de interesse local e suplementar a legislação federal e a estadual no que couber, nos termos do art. 30, incisos I e II, da Constituição Federal, e na competência da Câmara Municipal fixada na Lei Orgânica de ${cidade}.`);
+  just.push(`A proposição não cria cargo, não altera a estrutura administrativa e não gera despesa que comprometa o equilíbrio orçamentário do Município, correndo sua execução por conta de dotações já previstas.`);
   just.push(`Pelas razões expostas, conto com o apoio dos nobres Pares para a aprovação desta proposição.`);
 
   return {
-    cidade, uf, estado: ESTADOS[uf] || uf, ementa, artigos, just, sug,
+    cidade, uf, estado, ementa, artigos, just, sug,
+    /* o endereçamento de protocolo e a fórmula de promulgação */
+    enderecamento: `EXCELENTÍSSIMO SENHOR PRESIDENTE DA CÂMARA MUNICIPAL DE ${String(cidade).toUpperCase()}`,
+    promulgacao: `A CÂMARA MUNICIPAL DE ${String(cidade).toUpperCase()}${estado ? ', ESTADO DE ' + String(estado).toUpperCase() : ''}, APROVA:`,
+    alertas: alertasDeIniciativa(ementa),
+    semCidade: !C.nome && !perfil.cidade,
     titulo: `PROJETO DE LEI Nº ${ctx.numero ? ctx.numero : '______'}/${hoje.getFullYear()}`,
     autor: perfil.nome || 'Vereador(a)',
     cargo: perfil.cargo || 'Vereador',
@@ -8591,11 +10444,13 @@ h2{font-size:12pt;text-align:center;margin:24pt 0 10pt}
 .art{margin:0 0 10pt;text-indent:1.25cm}
 .ass{text-align:center;margin-top:34pt}
 .ass b{display:block;text-transform:uppercase}
+.end{margin:0 0 26pt;font-weight:bold}
 </style></head><body>
 <p class=cab>CÂMARA MUNICIPAL DE ${E(p.cidade.toUpperCase())}${p.uf ? ' — ' + E(p.uf) : ''}</p>
+<p class=end>${E(p.enderecamento)}</p>
 <h1>${E(p.titulo)}</h1>
 <p class=ementa>${E(p.ementa)}</p>
-<p class=art>A Câmara Municipal de ${E(p.cidade)}${p.estado ? ', Estado de ' + E(p.estado) : ''}, aprova:</p>
+<p class=art>${E(p.promulgacao)}</p>
 ${art}
 <p class=ass>${E(p.cidade)}, ${E(p.data)}.</p>
 <p class=ass><b>${E(p.autor)}</b>${E(p.cargo)}${p.partido ? ' — ' + E(p.partido) : ''}</p>
@@ -8646,10 +10501,12 @@ function projetoPdf(p){
   f.linha(MARGEM, PG_A - MARGEM - 44, PG_L - MARGEM, PG_A - MARGEM - 44);
   y = PG_A - MARGEM - 76;
 
+  /* para quem recebe no protocolo: a quem a proposição é dirigida */
+  par(p.enderecamento, {tam:10, negrito:true, gap:22});
   par(p.titulo, {tam:14, negrito:true, centro:true, gap:20});
   /* a ementa vai recuada à direita, como manda a técnica legislativa */
   par(p.ementa, {tam:11, negrito:true, recuo:L*0.42, largura:L, gap:22});
-  par(`A Câmara Municipal de ${p.cidade}${p.estado ? ', Estado de ' + p.estado : ''}, aprova:`, {gap:18});
+  par(p.promulgacao, {gap:18});
   p.artigos.forEach((t,i) => par(`Art. ${i+1}º  ${t}`, {gap:12}));
   espaco(20);
   par(`${p.cidade}, ${p.data}.`, {centro:true, gap:34});
@@ -8674,11 +10531,18 @@ function abrirProjetoLei(ctx){
   const org = document.getElementById('projOrigem');
   if(org){
     const s = projetoCtx.sug;
-    org.innerHTML = s
+    const C = cidadeAtual();
+    const onde = C.nome || perfil.cidade || '';
+    const local = onde
+      ? `Texto adaptado para <strong>${escapaHtml(onde)}${C.uf||perfil.uf ? '/'+escapaHtml(C.uf||perfil.uf) : ''}</strong>`
+        + (s ? ' — o nome da cidade de origem foi trocado na ementa e no articulado.' : '.')
+      : '';
+    org.innerHTML = (s
       ? `Baseado na <strong>${escapaHtml(s.tipo)} nº ${escapaHtml(String(s.numero))}/${s.ano}</strong> de `
         + `${escapaHtml(s.cidade)}/${escapaHtml(s.uf)} — já aprovada em ${s.nCidades} município${s.nCidades>1?'s':''}. `
         + (s.link ? `<a href="${escapaHtml(s.link)}" target="_blank" rel="noopener">Ver a lei de origem</a>` : '')
-      : 'Projeto montado a partir da ideia que você escreveu.';
+      : 'Projeto montado a partir da ideia que você escreveu.')
+      + (local ? `<br>${local}` : '');
   }
   previewProjeto();
   openModal('modal-projeto');
@@ -8697,14 +10561,28 @@ function previewProjeto(){
   if(!box) return;
   const p = lerProjetoDaTela();
   const E = escapaHtml;
-  box.innerHTML = `<h4>${E(p.titulo)}</h4>
+  box.innerHTML = `<p class="pv-end">${E(p.enderecamento)}</p>
+    <h4>${E(p.titulo)}</h4>
     <p class="pv-ementa">${E(p.ementa) || '<em>escreva a ementa acima</em>'}</p>
-    <p>A Câmara Municipal de ${E(p.cidade)}${p.estado ? ', Estado de ' + E(p.estado) : ''}, aprova:</p>
+    <p>${E(p.promulgacao)}</p>
     ${p.artigos.map((t,i)=>`<p><b>Art. ${i+1}º</b> ${E(t)}</p>`).join('')}
     <p class="pv-centro">${E(p.cidade)}, ${E(p.data)}.</p>
     <p class="pv-centro"><b>${E(p.autor.toUpperCase())}</b><br>${E(p.cargo)}${p.partido?' — '+E(p.partido):''}</p>
     <p class="pv-just">JUSTIFICATIVA</p>
     ${p.just.map(t=>`<p>${E(t)}</p>`).join('')}`;
+
+  /* os dois avisos que decidem se o papel presta: a cidade e a iniciativa */
+  const av = document.getElementById('projAvisos');
+  if(!av) return;
+  const linhas = [];
+  if(p.semCidade) linhas.push(`<span class="pv-aviso pv-aviso--erro"><i data-i="bell"></i>
+    O gabinete está sem cidade em Configurações — o documento sai com "—" no lugar do município.</span>`);
+  if(p.alertas.length) linhas.push(`<span class="pv-aviso pv-aviso--atencao"><i data-i="scale"></i>
+    Pode ser matéria de iniciativa do Prefeito (${escapaHtml(p.alertas.join('; '))}).
+    Confirme com a assessoria jurídica antes de protocolar.</span>`);
+  av.innerHTML = linhas.join('');
+  av.hidden = !linhas.length;
+  paintIcons(av);
 }
 
 document.getElementById('projEmenta')?.addEventListener('input', previewProjeto);
@@ -8752,8 +10630,8 @@ const INFINITIVOS = [
   [/^altera\s+/i, 'alterar '],             [/^acrescenta\s+/i, 'acrescentar '],
   [/^revoga\s+/i, 'revogar '],             [/^fica\s+instituíd[ao]\s+/i, 'instituir ']
 ];
-function objetivoNoInfinitivo(ementa){
-  const limpa = String(ementa||'').trim().replace(/\s+/g,' ').replace(/\.$/,'');
+function objetivoNoInfinitivo(ementa, cidade){
+  const limpa = ementaComoCorpo(ementa, cidade);
   for(const [re, verbo] of INFINITIVOS){
     const m = re.exec(limpa);
     if(m) return verbo + limpa.slice(m[0].length);
